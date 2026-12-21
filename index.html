@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pediatrik Spot Rehber v2 — Doz, mL &amp; Algoritmalar</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger-bg: #fef2f2;
+      --danger-border: #ef4444;
+      --danger-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --info-bg: #eff6ff;
+      --info-border: #3b82f6;
+      --info-text: #1e40af;
+      --iv-bg: #f5f3ff;
+      --iv-border: #7c3aed;
+      --iv-text: #5b21b6;
+      --success-bg: #f0fdf4;
+      --success-border: #22c55e;
+      --success-text: #166534;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-xs: 8px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: #f87171;
+      --danger-text: #fecaca;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: #fbbf24;
+      --warn-text: #fde68a;
+      --info-bg: rgba(59, 130, 246, 0.14);
+      --info-border: #60a5fa;
+      --info-text: #bfdbfe;
+      --iv-bg: rgba(124, 58, 237, 0.16);
+      --iv-border: #a78bfa;
+      --iv-text: #ddd6fe;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --success-border: #4ade80;
+      --success-text: #bbf7d0;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    /* Üst Başlık & Araç Çubuğu */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius-xs);
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    /* Hesaplayıcı Çubuğu */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 118px 145px;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+      .controls-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .search-wrap { grid-column: 1 / -1; }
+    }
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .input.input-invalid {
+      border-color: var(--danger-border);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+      background: var(--danger-bg);
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    /* Kategori Çipleri */
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Ana Konteyner */
+    main {
+      max-width: 980px;
+      margin: 14px auto;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .fluid-banner {
+      background: var(--iv-bg);
+      border: 1px solid var(--iv-border);
+      color: var(--iv-text);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .fluid-banner.invalid {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+      font-weight: 700;
+    }
+    .age-banner {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      line-height: 1.4;
+    }
+    .age-banner.danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .age-banner.info {
+      border-color: var(--info-border);
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+
+    /* Hastalık Kartları */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .card.open { border-color: var(--primary); }
+    .card-header {
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .card-header:hover { background: var(--surface-2); }
+    .card-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cat-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .age-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .age-pill.danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .age-pill.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+    .age-pill.info {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border-color: var(--info-border);
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .chevron {
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+    .card.open .chevron { transform: rotate(180deg); color: var(--primary); }
+
+    .card-body {
+      display: none;
+      padding: 0 15px 15px;
+      border-top: 1px solid var(--border);
+    }
+    .card.open .card-body { display: block; }
+
+    .section { margin-top: 13px; }
+    .section-title {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Uyarı, Yatış, IV ve İlaç Kutuları */
+    .warning-box {
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-left: 4px solid var(--danger-border);
+      border-radius: var(--radius-xs);
+      padding: 9px 12px;
+    }
+    .warning-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--danger-text);
+      font-size: 13px;
+    }
+    .warning-box li + li { margin-top: 3px; }
+
+    .hosp-box {
+      background: var(--info-bg);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-left: 4px solid var(--info-border);
+      border-radius: var(--radius-xs);
+      padding: 9px 12px;
+    }
+    .hosp-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--info-text);
+      font-size: 13px;
+    }
+    .hosp-box li + li { margin-top: 3px; }
+
+    .iv-box {
+      background: var(--iv-bg);
+      border: 1px solid rgba(124, 58, 237, 0.28);
+      border-left: 4px solid var(--iv-border);
+      border-radius: var(--radius-xs);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-age-alert {
+      margin-top: 12px;
+      padding: 8px 11px;
+      border-radius: var(--radius-xs);
+      font-size: 12.5px;
+      font-weight: 700;
+      border-left: 4px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .card-age-alert.danger {
+      border-left-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .card-age-alert.info {
+      border-left-color: var(--info-border);
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+
+    .med-list { display: flex; flex-direction: column; gap: 8px; }
+    .med-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      padding: 10px 12px;
+    }
+    .med-item.med-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .med-item.med-warn {
+      border-color: var(--warn-border);
+    }
+    .med-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .med-name { font-weight: 800; font-size: 14px; color: var(--text); }
+    .med-generic { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .dose-badge {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .dose-badge.iv {
+      background: var(--surface);
+      color: var(--iv-text);
+      border-color: var(--iv-border);
+    }
+    .dose-badge.missing {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .ml-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .ml-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+    }
+    .ml-chip.iv-ml {
+      background: var(--surface);
+      color: var(--iv-text);
+      border-color: rgba(124, 58, 237, 0.35);
+    }
+    .med-age-note {
+      margin-top: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .med-age-note.danger {
+      background: var(--surface);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .med-detail {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .algo-box {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-left: 4px solid var(--warn-border);
+      border-radius: var(--radius-xs);
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--warn-text);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 13.5px;
+    }
+    .disclaimer {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 18px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="top-row">
+      <div class="brand">
+        🩺 Pediatrik Spot Rehber
+        <span class="brand-badge">19 Başlık • mL + Yaş + Tavan</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="toggleAllBtn" type="button">Tümünü Aç</button>
+        <button class="btn" id="themeBtn" type="button" title="Tema değiştir">🌙</button>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <div class="search-wrap">
+        <label class="field-label" for="searchInput">Hastalık veya Ticari İlaç Ara (TR uyumlu)</label>
+        <input class="input" id="searchInput" type="search" placeholder="Örn: Augmentin, Ventolin, İSHAL, Bronşiolit, Nöbet, Sinüzit..." />
+      </div>
+      <div>
+        <label class="field-label" for="weightInput">Kilo (1–120 kg)</label>
+        <input class="input" id="weightInput" type="number" step="0.5" min="1" max="120" value="10" placeholder="kg girin" />
+      </div>
+      <div>
+        <label class="field-label" for="ageSelect">Yaş Grubu</label>
+        <select class="select" id="ageSelect">
+          <option value="any">Tümü</option>
+          <option value="lt3m">&lt; 3 ay</option>
+          <option value="3to6m">3–6 ay</option>
+          <option value="6to24m">6–24 ay</option>
+          <option value="2to6y">2–6 yaş</option>
+          <option value="gt6y">&gt; 6 yaş</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="chips" id="categoryChips"></div>
+  </div>
+</header>
+
+<main>
+  <div class="fluid-banner" id="fluidBanner"></div>
+  <div id="ageBanner"></div>
+  <div class="status-bar">
+    <span id="countInfo"></span>
+    <span>Çevrimdışı tek dosya • Kilo/yaş/tema tarayıcıda saklanır</span>
+  </div>
+  <div id="cardsContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+  <div class="disclaimer">
+    Bu rehber hızlı klinik hatırlatma amaçlıdır. Tüm dozlar, mL ölçek hesapları, yaş sınırları, tavan değerler ve sıvı/ilaç protokolleri uygulama öncesinde güncel KÜB/KT ve kurum protokolleriyle doğrulanmalıdır. Adrenalin ve midazolam gibi farklı konsantrasyonlarda üretilen ampullerde mutlaka etiket kontrolü yapınız.
+  </div>
+</main>
+
+<script>
+  const STORAGE_KEY = "pediatrik_spot_rehber_v2";
+
+  const LIMITS = {
+    weightMin: 1,
+    weightMax: 120,
+    naclBolusMaxMl: 1000,       // Tek bolus erişkin güvenli tavan
+    hollidayMaxDailyMl: 2400,   // 100 mL/saat klasik pediatrik-erişkin idame tavanı
+    paracetamolDoseMaxMg: 1000,
+    paracetamolDayMaxMg: 4000,
+    ibuprofenDoseMaxMg: 400,    // Pediatrik ateş/ağrı için güvenli tavan (bazı erişkin/adolesan endikasyonlarda 600 mg)
+    ibuprofenDayMaxMg: 1200     // OTC/standart pediatrik tavan
+  };
+
+  const AGE_LABELS = {
+    any: "Tümü",
+    lt3m: "<3 ay",
+    "3to6m": "3–6 ay",
+    "6to24m": "6–24 ay",
+    "2to6y": "2–6 yaş",
+    gt6y: ">6 yaş"
+  };
+
+  const AGE_GLOBAL_BANNERS = {
+    lt3m: {
+      level: "danger",
+      text: "🚨 <3 ay aktif: ≥38°C ateşte acil sepsis çalışması gerekir. Seftriakson (<1 ay yenidoğanda Sefotaksim!), İbuprofen (<6 ay önerilmez) ve Ondansetron (<6 ay rutin dışı) uyarıları kartlarda işaretlenmiştir."
+    },
+    "3to6m": {
+      level: "warn",
+      text: "⚠️ 3–6 ay aktif: İbuprofen (<6 ay önerilmez) ve Ondansetron (<6 ay rutin dışı) uyarıları aktiftir. AOM, pnömoni ve İYE'de toksisite açısından yakın izlem gerekir."
+    },
+    "6to24m": {
+      level: "info",
+      text: "ℹ️ 6–24 ay aktif: Akut bronşiolit ve febril konvülsiyon bu yaş grubunda sık görülür. Albendazol/Pirantel için <2 yaş uyarılarına dikkat edin."
+    },
+    "2to6y": {
+      level: "info",
+      text: "ℹ️ 2–6 yaş aktif: Febril konvülsiyon 5 yaşa (60 ay) kadar tipiktir. Bronşiolit genelde <2 yaş hastalığıdır."
+    },
+    gt6y: {
+      level: "info",
+      text: "ℹ️ >6 yaş aktif: Yüksek kilolu çocuklarda ilaç ve sıvı tavanları otomatik uygulanır. Kolik/bronşiolit/tipik FK yaş dışı uyarıları işaretlenmiştir."
+    }
+  };
+
+  // Yardımcı: Türkçe uyumlu küçük harf ve aksan sadeleştirme
+  function trLower(str) {
+    return String(str || "").toLocaleLowerCase("tr-TR");
+  }
+  function foldTr(str) {
+    return trLower(str)
+      .replace(/ı/g, "i")
+      .replace(/ş/g, "s")
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c");
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  // Holliday-Segar 4-2-1 kuralı (günlük mL, tavan 2400 mL/gün = 100 mL/saat)
+  function calcHollidayRaw(w) {
+    if (w <= 10) return w * 100;
+    if (w <= 20) return 1000 + (w - 10) * 50;
+    return 1500 + (w - 20) * 20;
+  }
+  function calcHolliday(w) {
+    const raw = calcHollidayRaw(w);
+    const val = Math.min(raw, LIMITS.hollidayMaxDailyMl);
+    return { val, capped: raw > LIMITS.hollidayMaxDailyMl };
+  }
+  function calcBolus(w) {
+    const raw = w * 20;
+    const val = Math.min(raw, LIMITS.naclBolusMaxMl);
+    return { val, capped: raw > LIMITS.naclBolusMaxMl };
+  }
+
+  function fmtNum(n, digits = 1) {
+    if (!Number.isFinite(n)) return "-";
+    const s = n.toFixed(digits);
+    return s.endsWith(".0") ? s.slice(0, -2) : s;
+  }
+
+  function mgToMlChips(mg, forms, isIv = false) {
+    if (!Array.isArray(forms) || !forms.length || !Number.isFinite(mg)) return [];
+    return forms.map(f => {
+      const ml = mg / f.mgPerMl;
+      const unit = f.unit || "mL";
+      const precision = ml < 1 ? 2 : 1;
+      const highVol = !isIv && unit === "mL" && ml > 15 ? " (yüksek hacim!)" : "";
+      return `${f.label}: ${fmtNum(ml, precision)} ${unit}${highVol}`;
+    });
+  }
+
+  // Ortak yaş kontrol yardımcıları
+  const ageIbuprofen = (age) => (age === "lt3m" || age === "3to6m")
+    ? { level: "danger", text: "⛔ <6 ay için önerilmez / kaçının! (Parasetamol tercih edilir)" } : null;
+  const ageOndansetron = (age) => (age === "lt3m" || age === "3to6m")
+    ? { level: "warn", text: "⚠️ <6 ay için rutin önerilmez; ileri değerlendirme ve etiket/protokol kontrolü gerekir." } : null;
+  const ageCeftriaxone = (age) => (age === "lt3m")
+    ? { level: "danger", text: "⛔ <1 ay (28 gün) yenidoğanda KONTRENDİKE (bilirubin / Ca çökelmesi) → Sefotaksim tercih edin!" } : null;
+  const ageYoungPoAbx = (age) => (age === "lt3m")
+    ? { level: "warn", text: "⚠️ <3 ay bebekte ampirik PO antibiyotik öncesi ciddi bakteriyel enfeksiyon/sepsis dışlanmalıdır." } : null;
+  const ageAlbendazole = (age) => (age === "lt3m" || age === "3to6m" || age === "6to24m")
+    ? { level: "warn", text: "⚠️ Genelde ≥2 yaş önerilir; <2 yaşta uzman/protokol değerlendirmesi gerekir." } : null;
+  const agePyrantel = (age) => (age === "lt3m" || age === "3to6m")
+    ? { level: "warn", text: "⚠️ <2 yaşta güvenlik/doz hekim kararıyla değerlendirilmelidir." } : null;
+  const agePeg = (age) => (age === "lt3m" || age === "3to6m")
+    ? { level: "warn", text: "⚠️ Genelde ≥6 ay (ürün/KÜB formuna göre ≥2 yaş) kullanılır." } : null;
+
+  const DISEASES = [
+    {
+      id: "aom",
+      title: "Akut Otitis Media (AOM)",
+      category: "KBB / Enfeksiyon",
+      subtitle: "Orta kulak enfeksiyonu • Augmentin / Largopen / Zinnat",
+      keywords: "kulak ağrısı otit aom augmentin largopen klamoks zinnat rocephin seftriakson",
+      ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "<3 ay risk", text: "<3 ay AOM'de sepsis/ciddi bakteriyel enfeksiyon eşliği açısından yakın değerlendirme; <1 ay bebekte seftriakson yerine sefotaksim!" } :
+                       age === "3to6m" ? { level: "warn", pill: "Hemen abx", text: "<6 ay AOM'de bekleme yapılmadan antibiyotik başlanmalıdır." } : null,
+      warnings: [
+        "<6 ay yaş grubu (bekleme yapmadan antibiyotik)",
+        "Toksik görünüm, >39°C ateş veya şiddetli otalji",
+        "Mastoidit bulgusu (kulak arkasında kızarıklık/şişlik/öne itilme)",
+        "Meningeal irritasyon bulguları veya tekrarlayan kusma"
+      ],
+      hospitalCriteria: [
+        "Mastoidit, menenjit, fasiyal paralizi veya intrakraniyal komplikasyon şüphesi.",
+        "Oral intolerans / durdurulamayan kusma veya parenteral antibiyotik (IV) gereksinimi.",
+        "Biyokimya / Lab: Yüksek CRP / lökositoz / nötrofili eşlik eden toksik görünüm veya sepsis şüphesi."
+      ],
+      primaryMeds: [
+        {
+          name: "Largopen / Augmentin (Amoksisilin ± Klavulanat)",
+          generic: "80–90 mg/kg/gün PO, 2 dozda",
+          mgPerKgDay: 85, maxDayMg: 3000, doses: 2,
+          forms: [
+            { label: "400/57 mg/5 mL", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+          ],
+          ageCheck: ageYoungPoAbx,
+          note: "48–72 saatte yanıtsızlıkta Augmentin'e geçilir. mL hesabı amoksisilin bileşeni üzerinden yapılır."
+        },
+        {
+          name: "Zinnat (Sefuroksim aksetil)",
+          generic: "Hafif penisilin alerjisi • 30 mg/kg/gün PO, 2 dozda",
+          mgPerKgDay: 30, maxDayMg: 1000, doses: 2,
+          forms: [
+            { label: "125 mg/5 mL", mgPerMl: 25 },
+            { label: "250 mg/5 mL", mgPerMl: 50 }
+          ],
+          ageCheck: ageYoungPoAbx
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Rocephin (Seftriakson IM/IV)",
+          calcDose: (w) => {
+            const raw = w * 50;
+            const mg = Math.min(raw, 1000);
+            return {
+              badge: `${fmtNum(mg, 0)} mg tek doz/gün${raw > 1000 ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "1 g/10 mL IV*", mgPerMl: 100 }], true)
+            };
+          },
+          ageCheck: ageCeftriaxone,
+          note: "Oral intolerans veya ağır olguda 1–3 gün (50 mg/kg, max 1 g). <1 ay yenidoğanda Sefotaksim tercih edilir! *Sulandırma oranını flakon KÜB'üne göre kontrol edin."
+        }
+      ],
+      algo: "<6 ay veya ağır bulgu → Hemen antibiyotik. ≥2 yaş hafif tablo → 48 saat gözlem + ağrı kesici (Calpol/Dolven)."
+    },
+    {
+      id: "agbhs",
+      title: "Akut Tonsillofarenjit (AGBHS)",
+      category: "KBB / Enfeksiyon",
+      subtitle: "Beta enfeksiyonu • Largopen / Deposilin / Klacid",
+      keywords: "boğaz ağrısı beta tonsillit farenjit largopen deposilin klacid zitromax",
+      warnings: [
+        "Stridor, salya akıntısı, trismus",
+        "Asimetrik tonsil veya uvula deviasyonu (peritonsiller apse şüphesi)",
+        "Belirgin yutma güçlüğü, sıvı alamama",
+        "Yaygın döküntü veya böbrek/eklem tutulumu bulguları"
+      ],
+      hospitalCriteria: [
+        "Hava yolu obstrüksiyonu riski (stridor, salya akıntısı, trismus, oturma pozisyonu tercihi).",
+        "Peritonsiller / retrofarengeal apse şüphesi veya oral alamama (dehidratasyon).",
+        "Biyokimya / Lab: Ciddi lökositoz/CRP yüksekliği ve toksik tabloda IV antibiyotik + sıvı desteği."
+      ],
+      primaryMeds: [
+        {
+          name: "Largopen (Amoksisilin)",
+          generic: "50 mg/kg/gün PO, 1–2 dozda (10 gün)",
+          mgPerKgDay: 50, maxDayMg: 1000, doses: 1,
+          forms: [
+            { label: "400 mg/5 mL", mgPerMl: 80 },
+            { label: "200 mg/5 mL", mgPerMl: 40 }
+          ],
+          ageCheck: ageYoungPoAbx,
+          note: "İlk tercih, 10 gün tamamlanmalıdır. Tek doz yüksek gelirse 2'ye bölünebilir."
+        },
+        {
+          name: "Klacid (Klaritromisin)",
+          generic: "Penisilin alerjisi • 15 mg/kg/gün PO, 2 dozda",
+          mgPerKgDay: 15, maxDayMg: 500, doses: 2,
+          forms: [
+            { label: "125 mg/5 mL", mgPerMl: 25 },
+            { label: "250 mg/5 mL", mgPerMl: 50 }
+          ],
+          ageCheck: ageYoungPoAbx
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Deposilin (Benzatin Penisilin G IM)",
+          calcDose: (w) => ({
+            badge: w < 27 ? "600.000 Ü IM tek doz (<27 kg)" : "1.200.000 Ü IM tek doz (≥27 kg)",
+            ml: []
+          }),
+          note: "Uyumsuz hastada veya oral alamamada tek doz."
+        }
+      ],
+      algo: "Centor/McIsaac skorlaması + hızlı antijen/boğaz kültürü ile doğrula. Viral bulgular (öksürük, burun akıntısı) varsa antibiyotik verme."
+    },
+    {
+      id: "sinuzit",
+      title: "Akut Bakteriyel Rinosinüzit",
+      category: "KBB / Enfeksiyon",
+      subtitle: ">10 gün akıntı/öksürük veya çift hasta • Augmentin / Zinnat",
+      keywords: "sinüzit rinosinüzit burun akıntısı baş ağrısı öksürük geniz akıntısı augmentin klamoks largopen zinnat rocephin orbital selülit",
+      ageAlert: (age) => (age === "lt3m" || age === "3to6m" || age === "6to24m")
+        ? { level: "warn", pill: "<2 yaş dikkat", text: "<2 yaşta paranazal sinüs gelişimi sınırlıdır; tek taraflı kötü kokulu akıntıda yabancı cisim ve diğer enfeksiyonları dışlayın." }
+        : null,
+      warnings: [
+        "Göz kapağında şişlik/kızarıklık, proptozis, göz hareketlerinde ağrı/kısıtlılık veya çift görme (orbital selülit!)",
+        "Şiddetli baş ağrısı, alın bölgesinde şişlik (Pott puffy tümörü), kusma, ense sertliği veya bilinç değişikliği",
+        "Tek taraflı kötü kokulu burun akıntısı (yabancı cisim şüphesi!)"
+      ],
+      hospitalCriteria: [
+        "Preseptal (orta–ağır) veya orbital selülit şüphesi → Acil kontrastlı BT + IV antibiyotik + KBB/Göz konsültasyonu.",
+        "İntrakraniyal komplikasyon (menenjit, ampiyem, kavernöz sinüs trombozu) veya oral intolerans/durdurulamayan kusma.",
+        "Biyokimya / Lab: Belirgin lökositoz, yüksek CRP/prokalsitonin veya toksik görünümde IV tedaviye geçiş."
+      ],
+      primaryMeds: [
+        {
+          name: "Augmentin / Klamoks (Amoksisilin-Klavulanat — Standart)",
+          generic: "45 mg/kg/gün PO, 2 dozda",
+          mgPerKgDay: 45, maxDayMg: 1750, doses: 2,
+          forms: [
+            { label: "400/57 mg/5 mL", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+          ],
+          ageCheck: ageYoungPoAbx,
+          note: "Komplike olmayan hafif-orta olguda ilk tercih. Genelde 10–14 gün (veya semptomlar geçtikten +7 gün)."
+        },
+        {
+          name: "Augmentin (Yüksek Doz — Direnç Riski)",
+          generic: "80–90 mg/kg/gün PO, 2 dozda (<2 yaş, kreş, son 1–3 ay abx, ağır klinik)",
+          mgPerKgDay: 85, maxDayMg: 3000, doses: 2,
+          forms: [
+            { label: "400/57 mg/5 mL", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+          ],
+          ageCheck: ageYoungPoAbx,
+          note: "Dirence yatkın grupta ve ağır başlangıçta yüksek doz seçilir."
+        },
+        {
+          name: "Zinnat (Sefuroksim aksetil)",
+          generic: "Hafif penisilin alerjisi • 30 mg/kg/gün PO, 2 dozda",
+          mgPerKgDay: 30, maxDayMg: 1000, doses: 2,
+          forms: [
+            { label: "125 mg/5 mL", mgPerMl: 25 },
+            { label: "250 mg/5 mL", mgPerMl: 50 }
+          ],
+          ageCheck: ageYoungPoAbx
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Rocephin (Seftriakson IM/IV)",
+          calcDose: (w) => {
+            const raw = w * 50;
+            const mg = Math.min(raw, 1000);
+            return {
+              badge: `${fmtNum(mg, 0)} mg tek doz/gün${raw > 1000 ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "1 g/10 mL IV*", mgPerMl: 100 }], true)
+            };
+          },
+          ageCheck: ageCeftriaxone,
+          note: "Kusma/oral intoleransta başlangıç dozu. <1 ay yenidoğanda Sefotaksim tercih edilir! Orbital/MSS komplikasyonunda kurum protokolüne göre geniş spektrumlu kombine IV tedavi gerekir."
+        }
+      ],
+      algo: "Tanı (biri yeterli): ≥10 gün düzelmeyen akıntı/gündüz öksürüğü • Ağır başlangıç (≥39°C + ≥3 gün pürülan akıntı) • 'Çift hasta' seyri → Augmentin PO + SF burun yıkama. Rutin dekonjestan/antihistaminik önerilmez."
+    },
+    {
+      id: "krup",
+      title: "Akut Krup (Laringotrakeobronşit)",
+      category: "Solunum",
+      subtitle: "Havlama öksürük / stridor • Dekort / Nebül Adrenalin",
+      keywords: "krup stridor havlama dekort deksametazon adrenalin pulmicort",
+      ageAlert: (age) => (age === "lt3m" || age === "3to6m")
+        ? { level: "warn", pill: "<6 ay dikkat", text: "<6 ay bebekte stridorda konjenital havayolu anomalisi, yabancı cisim veya bakteriyel trakeit açısından düşük yatış eşiği!" }
+        : null,
+      warnings: [
+        "İstirahatte stridor, belirgin retraksiyon",
+        "Letarji veya artan ajitasyon, siyanoz, SpO₂ <92%",
+        "Salya akıntısı ve toksik görünüm (epiglottit şüphesi)",
+        "<6 ay yaş grubu"
+      ],
+      hospitalCriteria: [
+        "Tekrarlayan (≥2 doz) nebül adrenalin gereksinimi veya steroid sonrası düzelmeyen istirahat stridoru.",
+        "Hipoksi (SpO₂ <92%), siyanoz, bilinç değişikliği veya yorulma bulgusu.",
+        "Kan Gazı (Ağır olgularda): pH <7.30, pCO₂ >45 mmHg (solunum yetersizliği / yorulma bulgusu) veya laktat artışı."
+      ],
+      primaryMeds: [
+        {
+          name: "Dekort (Deksametazon PO/IM/IV)",
+          generic: "0.15–0.6 mg/kg tek doz (max 16 mg)",
+          calcDose: (w) => {
+            const raw = w * 0.6;
+            const mg = Math.min(raw, 16);
+            return {
+              badge: `${fmtNum(mg, 1)} mg tek doz${raw > 16 ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "Ampul 8 mg/2 mL (4 mg/mL)", mgPerMl: 4 }])
+            };
+          },
+          note: "Hafifte 0.15–0.3 mg/kg, orta–ağırda 0.6 mg/kg tek doz yeterlidir."
+        },
+        {
+          name: "Pulmicort (Budesonid Nebül)",
+          generic: "2 mg tek doz nebül",
+          calcDose: () => ({ badge: "2 mg (sabit doz) nebül", ml: [] }),
+          note: "Oral alamayan/kusan hastada alternatif."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Adrenalin 1:1000 Nebül (1 mg/mL)",
+          calcDose: (w) => {
+            const raw = w * 0.5;
+            const ml = Math.min(raw, 5);
+            return {
+              badge: `${fmtNum(ml, 1)} mg nebül${raw > 5 ? " (tavan)" : ""}`,
+              ml: [`1 mg/mL ampul: ${fmtNum(ml, 1)} mL nebül`]
+            };
+          },
+          note: "Orta–ağır stridorda. Max 5 mL. En az 2–4 saat rebound gözlemi! Türkiye'de 0.25 ve 0.5 mg/mL formları da vardır — etiket kontrolü yapın!"
+        },
+        {
+          name: "Dekort IV/IM (8 mg/2 mL)",
+          calcDose: (w) => {
+            const raw = w * 0.6;
+            const mg = Math.min(raw, 16);
+            return {
+              badge: `${fmtNum(mg, 1)} mg IV/IM${raw > 16 ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "8 mg/2 mL (4 mg/mL)", mgPerMl: 4 }], true)
+            };
+          },
+          note: "Oral tolere edemeyen hastada."
+        }
+      ],
+      algo: "Hafif: Dekort PO + serin hava. Orta–Ağır: Nebül Adrenalin + Dekort IV/IM + 2–4 saat gözlem."
+    },
+    {
+      id: "astim",
+      title: "Akut Astım / Bronkospazm",
+      category: "Solunum",
+      subtitle: "Hırıltı, dispne • Ventolin / Atrovent / Prednol",
+      keywords: "astım bronşit bronkospazm hırıltı ventolin salbutamol atrovent prednol magnezyum",
+      warnings: [
+        "Sessiz akciğer, tam cümle kuramama",
+        "Siyanoz, SpO₂ <92%, bilinç değişikliği",
+        "Belirgin yardımcı solunum kası kullanımı",
+        "İlk bronkodilatatör tedavisine yanıtsızlık"
+      ],
+      hospitalCriteria: [
+        "Oksijen gereksinimi (SpO₂ <92%) veya sık bronkodilatatör ihtiyacı (<2–3 saatte bir).",
+        "Konuşamama, sessiz akciğer, letarji veya oral/IV sıvı alamama.",
+        "Kan Gazı: Normal veya yükselen pCO₂ (≥40–45 mmHg — yorulma belirtisi!), pH <7.30, laktat yüksekliği."
+      ],
+      primaryMeds: [
+        {
+          name: "Ventolin Nebül (Salbutamol)",
+          generic: "0.15 mg/kg/doz (standart min 2.5 mg, max 5 mg)",
+          calcDose: (w) => {
+            const raw = w * 0.15;
+            const mg = Math.max(2.5, Math.min(raw, 5));
+            const capTag = raw > 5 ? " (tavan)" : (raw < 2.5 ? " (min 2.5 mg)" : "");
+            return {
+              badge: `${fmtNum(mg, 1)} mg/doz${capTag} — 20 dk arayla 3 doz`,
+              ml: [`Ham 0.15 mg/kg: ${fmtNum(raw, 2)} mg • Nebül 2.5 mg/2.5 mL flakon`]
+            };
+          },
+          ageCheck: (age) => (age === "lt3m" || age === "3to6m")
+            ? { level: "warn", text: "⚠️ Küçük bebeklerde (<1 yaş / <10 kg) min 2.5 mg sabitlemesi yerine 1.25–2.5 mg kurum protokolüyle kontrol edilmeli; bronşioliti dışlayın!" } : null,
+          note: "Düşük kilolu bebeklerde kurum protokolünü doğrulayın. Hafif-ortada 2–4 puf inhaler + spacer da uygundur."
+        },
+        {
+          name: "Atrovent Nebül (İpratropium)",
+          generic: "Orta–ağır atakta Ventolin'e eklenir",
+          calcDose: (w) => ({
+            badge: w < 20 ? "250 mcg (1 flakon) nebül" : "500 mcg nebül",
+            ml: [w < 20 ? "250 mcg/2 mL: 2 mL" : "500 mcg/2 mL (veya 2×250 mcg)"]
+          }),
+          note: "İlk 3 doz Ventolin ile birlikte verilir."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Prednol-L IV/PO (Metilprednizolon)",
+          calcDose: (w) => {
+            const raw = w * 1.5;
+            const mg = Math.min(raw, 40);
+            return {
+              badge: `${fmtNum(mg, 0)} mg/gün${raw > 40 ? " (tavan 40)" : ""}`,
+              ml: []
+            };
+          },
+          note: "1–2 mg/kg (max 40–60 mg). Orta–ağır atakta ilk 1 saatte verilir."
+        },
+        {
+          name: "Magnezyum Sülfat IV (%15)",
+          calcDose: (w) => {
+            const raw = w * 40;
+            const mg = Math.min(raw, 2000);
+            return {
+              badge: `${fmtNum(mg, 0)} mg IV${raw > 2000 ? " (tavan)" : ""} (20 dk infüzyon)`,
+              ml: mgToMlChips(mg, [{ label: "%15 MgSO4 (150 mg/mL)", mgPerMl: 150 }], true)
+            };
+          },
+          note: "Dirençli ağır astımda kurtarıcı tedavi. Seyreltilip monitörize olarak 20 dk'da infüze edilir."
+        }
+      ],
+      algo: "O₂ (SpO₂ ≥94) → 3x Ventolin (± Atrovent) → Prednol → Yanıtsızsa Magnezyum Sülfat IV ve yatış."
+    },
+    {
+      id: "bronsiolit",
+      title: "Akut Bronşiolit",
+      category: "Solunum",
+      subtitle: "Hırıltı, burun tıkanıklığı (<2 yaş) • Destek / SF / O₂",
+      keywords: "bronşiolit bronsiolit rsv hırıltı bebek oksijen nazal sf aspirasyon hipertonik hfnc",
+      ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "Yüksek risk", text: "<2–3 ay bebeklerde apne ve solunum yorulması riski yüksektir → düşük yatış eşiği!" } :
+                       (age === "gt6y") ? { level: "info", pill: "Yaş dışı?", text: "Akut bronşiolit tipik olarak <2 yaş hastalığıdır. >6 yaşta astım/bronkospazm veya atipik enfeksiyon düşünülmelidir." } :
+                       (age === "2to6y") ? { level: "info", pill: "<2 yaş sık", text: "Bronşiolit klasik olarak <2 yaşta görülür; ≥2 yaşta tekrarlayan hırıltı / astım açısından değerlendirin." } : null,
+      warnings: [
+        "<2–3 ay yaş grubu, prematürite (<35 hf), konjenital kalp hastalığı, kronik akciğer hastalığı veya immün yetmezlik",
+        "Apne öyküsü, burun kanadı solunumu, inleme veya yorulma belirtisi",
+        "SpO₂ <90–92%, siyanoz, letarji veya belirgin beslenme azlığı",
+        "Takipne >60–70/dk (aspirasyon riski!) veya dehidratasyon / azalmış ıslak bez"
+      ],
+      hospitalCriteria: [
+        "Kalıcı hipoksi (oda havasında SpO₂ <90–92%), apne, orta–ağır solunum sıkıntısı veya beslenememe.",
+        "<2–3 ay bebekler veya yüksek riskli komorbidite (KAH, BPD, prematürite) varlığı.",
+        "Kan Gazı / Lab (Ağır olgularda): pH <7.30, pCO₂ >45 mmHg (solunum yorulması), laktat >2 mmol/L veya SIADH hiponatremisi (Na <130 mEq/L)."
+      ],
+      primaryMeds: [
+        {
+          name: "İzotonik SF Burun Damlası + Nazal Aspirasyon",
+          generic: "Temel destek tedavisi",
+          calcDose: () => ({ badge: "Beslenme öncesi sık nazal temizlik", ml: [] }),
+          note: "Rutin Ventolin, steroid, adrenalin ve antibiyotik önerilmez! (Seçilmiş atopi şüphesinde tek deneme dozu salbutamol verilebilir; yanıt yoksa kesilir.)"
+        },
+        {
+          name: "Beslenme & Hidrasyon Takibi",
+          generic: "Az ve sık beslenme • Aspirasyon güvenliği",
+          calcDose: () => ({ badge: "SS >60/dk ise oral kes → NG / IV düşün", ml: [] }),
+          note: "Amaç yeterli hidrasyonu sağlarken yorulmayı ve aspirasyonu önlemektir."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Oksijen Desteği / HFNC",
+          calcDose: (w) => {
+            const flow = w * 1.5;
+            const flowHigh = w * 2;
+            return {
+              badge: "Hedef SpO₂ ≥92% • HFNC ~" + fmtNum(flow, 1) + "–" + fmtNum(flowHigh, 1) + " L/dk",
+              ml: []
+            };
+          },
+          note: "Standart O₂'ye yanıtsız orta–ağır distreste HFNC (tipik 1.5–2 L/kg/dk, tavan cihaz/kurum protokolüne göre) değerlendirilir."
+        },
+        {
+          name: "%0.9 NaCl IV Bolus (Dehidratasyon/Şokta)",
+          calcDose: (w) => {
+            const b = calcBolus(w);
+            return { badge: `${fmtNum(b.val, 0)} mL IV${b.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "20 mL/kg (tavan 1000 mL). Ağır dehidratasyon / şok bulgusu varsa."
+        },
+        {
+          name: "Holliday-Segar İdame (Oral alamıyorsa)",
+          calcDose: (w) => {
+            const h = calcHolliday(w);
+            return { badge: `${fmtNum(h.val, 0)} mL/gün (${fmtNum(h.val/24, 1)} mL/sa)${h.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "SIADH/aşırı sıvı riski nedeniyle kliniğe göre %75–100 idame ve elektrolit izlemi değerlendirilir."
+        },
+        {
+          name: "Hipertonik %3 NaCl Nebül (Seçilmiş Yatan Olgu)",
+          calcDose: () => ({ badge: "4 mL nebül (rutin dışı)", ml: [] }),
+          note: "Acilde rutin önerilmez; uzamış/yatan olgularda kurum protokolüne göre düşünülebilir."
+        }
+      ],
+      algo: "1) Burun temizliği + nazal aspirasyon + O₂ (≥92%) → 2) Beslenmeyi/hidrasyonu koru (SS >60/dk ise NG/IV) → 3) Rutin bronkodilatatör/steroid/abx verme → 4) Kötüleşmede kan gazı & HFNC/YBÜ."
+    },
+    {
+      id: "pnomoni",
+      title: "Toplum Kökenli Pnömoni",
+      category: "Solunum",
+      subtitle: "Ateş, takipne • Largopen / Klacid / Rocephin",
+      keywords: "pnömoni zatürre öksürük ateş largopen augmentin klacid zitromax rocephin ampisilin seftriakson",
+      ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "Yatış gerekir", text: "<3 ay pnömoni şüphesinde yatış + sepsis çalışması + IV tedavi! <1 ay yenidoğanda Seftriakson yerine Sefotaksim!" } :
+                       age === "3to6m" ? { level: "warn", pill: "Düşük eşik", text: "3–6 ay pnömonide yatış eşiği düşüktür; yakın takip/yatış değerlendirin." } : null,
+      warnings: [
+        "<3–6 ay yaş grubu",
+        "Takipne, dispne, SpO₂ <92%",
+        "Oral alamama, kusma, dehidratasyon",
+        "Plevral efüzyon şüphesi veya toksik görünüm"
+      ],
+      hospitalCriteria: [
+        "<3–6 ay yaş grubu, hipoksi (SpO₂ <92%), takipne/retraksiyon veya oral alamama.",
+        "Komplike pnömoni (plevral efüzyon, ampiyem, apse) veya ilk 48–72 sa oral tedaviye yanıtsızlık.",
+        "Kan Gazı / Biyokimya: pH <7.30, pCO₂ >45 mmHg, laktat >2 mmol/L, ciddi CRP/Prokalsitonin yüksekliği veya elektrolit bozukluğu (SIADH hiponatremisi: Na <130 mEq/L)."
+      ],
+      primaryMeds: [
+        {
+          name: "Largopen (Amoksisilin)",
+          generic: "<5 yaş tipik etken • 80–90 mg/kg/gün PO, 2 dozda",
+          mgPerKgDay: 85, maxDayMg: 3000, doses: 2,
+          forms: [
+            { label: "400 mg/5 mL", mgPerMl: 80 },
+            { label: "200 mg/5 mL", mgPerMl: 40 }
+          ],
+          ageCheck: ageYoungPoAbx
+        },
+        {
+          name: "Zitromax (Azitromisin — ≥5 yaş atipik)",
+          generic: "1. gün 10 mg/kg (max 500 mg) • 2–5. gün 5 mg/kg (max 250 mg)",
+          calcDose: (w) => {
+            const d1 = Math.min(w * 10, 500);
+            const d2 = Math.min(w * 5, 250);
+            return {
+              badge: `1. gün ${fmtNum(d1, 0)} mg • 2–5. gün ${fmtNum(d2, 0)} mg`,
+              ml: [
+                `200 mg/5 mL → 1. gün: ${fmtNum(d1/40, 1)} mL`,
+                `2–5. gün: ${fmtNum(d2/40, 1)} mL`
+              ]
+            };
+          },
+          ageCheck: ageYoungPoAbx,
+          note: "Mycoplasma şüphesinde eklenir veya alternatif kullanılır."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Ampisilin IV (Yatarak 1. tercih)",
+          calcDose: (w) => {
+            const raw = w * 50;
+            const mg = Math.min(raw, 2000);
+            return { badge: `${fmtNum(mg, 0)} mg/doz × 4 IV${raw > 2000 ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "200 mg/kg/gün, 4 dozda. Aşılı ve toksik olmayan yatan hastada."
+        },
+        {
+          name: "Rocephin IV (Seftriakson)",
+          calcDose: (w) => {
+            const raw = w * 50;
+            const mg = Math.min(raw, 2000);
+            return {
+              badge: `${fmtNum(mg, 0)} mg/gün IV${raw > 2000 ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "1 g/10 mL IV*", mgPerMl: 100 }], true)
+            };
+          },
+          ageCheck: ageCeftriaxone,
+          note: "50–75 mg/kg/gün (max 2 g). Aşısız veya ağır/komplike pnömonide. <1 ay yenidoğanda Sefotaksim tercih edilir! *KÜB sulandırmasını doğrulayın."
+        }
+      ],
+      algo: "48–72 saatte ateş ve takipnede gerileme beklenir; düzelme yoksa akciğer grafisi ve komplikasyon (efüzyon) açısından değerlendir."
+    },
+    {
+      id: "age",
+      title: "Akut Gastroenterit (AGE)",
+      category: "GIS / Sıvı",
+      subtitle: "İshal, kusma, sıvı açığı • Zofran / ORS / IV Yükleme",
+      keywords: "ishal kusma enterit gastroenterit zofran ondansetron ors yükleme idame holliday baz açığı",
+      ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "<3 ay risk", text: "<3 ay ishal/kusmada ağır dehidratasyon ve invaziv enfeksiyon riski yüksektir; ondansetron rutin önerilmez." } : null,
+      warnings: [
+        "Ağır dehidratasyon (letarji, çökük göz, uzamış kapiller dolum, gözyaşı yokluğu)",
+        "Kanlı ishal, safralı kusma, şiddetli karın ağrısı",
+        "Anüri veya uzun süreli idrar çıkışı yokluğu",
+        "<3–6 ay yaş grubu"
+      ],
+      hospitalCriteria: [
+        "Oral rehidratasyonun tolere edilememesi (durdurulamayan kusma), ağır dehidratasyon veya şok/hipotansiyon.",
+        "Kan Gazı: Baz açığı (BE) ≤ -7 mEq/L (ciddi metabolik asidoz!), pH <7.25–7.30, bikarbonat (HCO₃) <15 mEq/L, laktat >2–4 mmol/L.",
+        "Biyokimya: Ciddi hipernatremi (Na >150 mEq/L) veya hiponatremi (Na <130 mEq/L), hipokalemi (K <3.0–3.5 mEq/L), böbrek fonksiyon bozukluğu (BUN/Kreatinin artışı) veya hipoglisemi (<50–60 mg/dL)."
+      ],
+      primaryMeds: [
+        {
+          name: "ORS (Oral Rehidratasyon Sıvısı)",
+          generic: "Hafif–orta dehidratasyon",
+          calcDose: (w) => ({
+            badge: `${fmtNum(w * 50, 0)}–${fmtNum(w * 100, 0)} mL (4 saatte)`,
+            ml: [`Her sulu dışkı sonrası +${fmtNum(w * 10, 0)} mL ekle`]
+          }),
+          note: "Küçük yudumlarla / kaşıkla yavaş yavaş verilir."
+        },
+        {
+          name: "Zofran (Ondansetron PO)",
+          generic: "Tek doz bulantı/kusma kontrolü (≥6 ay)",
+          calcDose: (w) => {
+            const raw = w * 0.15;
+            const mg = Math.min(raw, 8);
+            return {
+              badge: `${fmtNum(mg, 1)} mg PO${raw > 8 ? " (tavan)" : ""}`,
+              ml: []
+            };
+          },
+          ageCheck: ageOndansetron,
+          note: "0.15 mg/kg PO (max 8 mg). Ülkemizde ağırlıklı 4/8 mg tablet formları bulunduğundan sıvı konsantrasyonu kullanılacaksa etiket kontrolü yapın."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "%0.9 NaCl IV Bolus Yükleme",
+          calcDose: (w) => {
+            const b = calcBolus(w);
+            return {
+              badge: `${fmtNum(b.val, 0)} mL IV${b.capped ? " (tavan 1000 mL)" : ""}`,
+              ml: []
+            };
+          },
+          note: "20 mL/kg, 20–30 dk'da. Orta–ağır dehidratasyon / şokta klinik yanıta göre tekrarlanabilir."
+        },
+        {
+          name: "Holliday-Segar Günlük İdame Sıvı",
+          calcDose: (w) => {
+            const h = calcHolliday(w);
+            return {
+              badge: `${fmtNum(h.val, 0)} mL/gün (${fmtNum(h.val/24, 1)} mL/saat)${h.capped ? " (tavan)" : ""}`,
+              ml: []
+            };
+          },
+          note: "İdame sıvı olarak %5 dekstroz + %0.45/%0.9 NaCl (diürez görüldükten ve K kontrolünden sonra KCl eklenebilir)."
+        },
+        {
+          name: "Zofran IV (Ondansetron)",
+          calcDose: (w) => {
+            const raw = w * 0.15;
+            const mg = Math.min(raw, 4);
+            return {
+              badge: `${fmtNum(mg, 1)} mg yavaş IV${raw > 4 ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "Ampul 4 mg/2 mL (2 mg/mL)", mgPerMl: 2 }], true)
+            };
+          },
+          ageCheck: ageOndansetron,
+          note: "Oral alamayan, durdurulamayan kusmada (max 4 mg)."
+        }
+      ],
+      algo: "Hafif: ORS. Orta: Zofran + ORS, tolere edemezse %0.9 NaCl 20 mL/kg IV. Ağır / BE ≤ -7 mEq/L: Mutlaka yatış + kan gazı/elektrolit izlemi."
+    },
+    {
+      id: "iye",
+      title: "İdrar Yolu Enfeksiyonu (İYE)",
+      category: "Üriner / Enfeksiyon",
+      subtitle: "Ateş, dizüri • Supraks / Augmentin / Rocephin",
+      keywords: "iye idrar yolu enfeksiyonu sistit piyelonefrit supraks augmentin rocephin sefotaksim seftriakson",
+      ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "<3 ay yatış!", text: "<3 ay ateşli İYE'de sepsis çalışması + yatış + IV tedavi gerekir! <1 ay yenidoğanda Sefotaksim!" } : null,
+      warnings: [
+        "<3 ay yaş grubu",
+        ">39°C ateş ve toksik görünüm",
+        "Persistan kusma veya oral alamama",
+        "Yan/sırt ağrısı (piyelonefrit şüphesi), bilinen üriner anomali",
+        "ÖNEMLİ: Antibiyotik öncesi uygun yöntemle idrar kültürü alınmalıdır."
+      ],
+      hospitalCriteria: [
+        "<3 ay ateşli İYE (sepsis dışlama ve IV tedavi gerekir) veya ürosepsis/toksik görünüm.",
+        "Oral alamama, persistan kusma, dehidratasyon veya bilinen ciddi üriner sistem anomalisi.",
+        "Biyokimya / Lab: Yüksek CRP / Prokalsitonin (>0.5–1 ng/mL piyelonefrit/invaziv risk), lökositoz, akut böbrek hasarı (kreatinin artışı) veya elektrolit bozukluğu."
+      ],
+      primaryMeds: [
+        {
+          name: "Supraks (Sefiksim)",
+          generic: "8 mg/kg/gün PO, 1–2 dozda",
+          mgPerKgDay: 8, maxDayMg: 400, doses: 1,
+          forms: [{ label: "100 mg/5 mL", mgPerMl: 20 }],
+          ageCheck: ageYoungPoAbx,
+          note: "Ateşli İYE'de 7–14 gün."
+        },
+        {
+          name: "Augmentin (Amoksisilin-Klavulanat)",
+          generic: "40–50 mg/kg/gün PO, 2–3 dozda",
+          mgPerKgDay: 45, maxDayMg: 1500, doses: 2,
+          forms: [
+            { label: "400/57 mg/5 mL", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+          ],
+          ageCheck: ageYoungPoAbx
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Rocephin IV (Seftriakson)",
+          calcDose: (w) => {
+            const raw = w * 50;
+            const mg = Math.min(raw, 2000);
+            return {
+              badge: `${fmtNum(mg, 0)} mg/gün IV${raw > 2000 ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "1 g/10 mL IV*", mgPerMl: 100 }], true)
+            };
+          },
+          ageCheck: ageCeftriaxone,
+          note: "50–75 mg/kg/gün (max 2 g). <1 ay yenidoğanda Sefotaksim tercih edilir! *KÜB sulandırmasını doğrulayın."
+        }
+      ],
+      algo: "Kültür al → Ampirik tedavi başla → Kültür/duyarlılık sonucuna göre 48. saatte daralt."
+    },
+    {
+      id: "anafilaksi",
+      title: "Anafilaksi (Acil!)",
+      category: "Acil / Alerji",
+      subtitle: "Hayatı tehdit eden acil • IM Adrenalin (1:1000)",
+      keywords: "anafilaksi şok alerji adrenalin avil prednol epipen epinefrin",
+      warnings: [
+        "≥2 sistem tutulumu (cilt + solunum / GIS / hipotansiyon)",
+        "Bilinen alerjen maruziyeti sonrası izole hipotansiyon veya bronkospazm",
+        "Antihistaminik ve steroidler ASLA adrenalinin yerini almaz!"
+      ],
+      hospitalCriteria: [
+        "Tüm anafilaksi olguları stabilizasyon sonrası en az 4–8 saat (bifazik reaksiyon riski) acilde/serviste gözlenmelidir.",
+        "Tekrarlayan adrenalin ihtiyacı, persistan hipotansiyon, bronkospazm veya üst havayolu ödemi (mutlak yatış).",
+        "Kan Gazı / Lab: Laktat yüksekliği, metabolik asidoz veya hipoksemi varsa yoğun bakım izlemi."
+      ],
+      primaryMeds: [
+        {
+          name: "Adrenalin 1:1000 IM (1 mg/mL)",
+          generic: "0.01 mg/kg (0.01 mL/kg) IM uyluk ön-dış!",
+          calcDose: (w) => {
+            const raw = w * 0.01;
+            const mg = Math.min(raw, 0.5);
+            return {
+              badge: `${fmtNum(mg, 2)} mg IM${raw > 0.5 ? " (tavan)" : ""}`,
+              ml: [`1 mg/mL ampul: ${fmtNum(mg, 2)} mL IM`]
+            };
+          },
+          note: "5–15 dk arayla tekrarlanabilir. Bazı kılavuzlar <30 kg çocukta 0.3 mg tavan önerir. Türkiye'de 0.25 ve 0.5 mg/mL ampuller de vardır — mutlaka etiket kontrolü!"
+        }
+      ],
+      ivMeds: [
+        {
+          name: "%0.9 NaCl IV Bolus",
+          calcDose: (w) => {
+            const b = calcBolus(w);
+            return { badge: `${fmtNum(b.val, 0)} mL IV hızlı bolus${b.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "Hipotansiyon/şok bulgusunda (20 mL/kg, tavan 1000 mL)."
+        },
+        {
+          name: "Avil (Feniramin) + Prednol-L IV",
+          calcDose: (w) => {
+            const avil = Math.min(w * 0.5, 45.5);
+            const pred = Math.min(w * 1.5, 40);
+            return {
+              badge: `Avil ${fmtNum(avil, 1)} mg • Prednol ${fmtNum(pred, 0)} mg IV`,
+              ml: [`Avil amp (45.5 mg/2 mL): ${fmtNum(avil / 22.75, 2)} mL`]
+            };
+          },
+          note: "YARDIMCI tedavidir; adrenalin geciktirilmez."
+        }
+      ],
+      algo: "1) IM Adrenalin → 2) Yardım çağır + O₂ + bacakları yükselt → 3) %0.9 NaCl bolus → 4) Avil/Prednol → 5) 4–8 saat gözlem."
+    },
+    {
+      id: "fk",
+      title: "Febril Konvülsiyon (FK)",
+      category: "Acil / Nöroloji",
+      subtitle: "Ateşli havale (6 ay – 5 yaş) • Midazolam / Diazepam / Keppra",
+      keywords: "fk febril konvülsiyon konvulziyon nöbet nobet havale ateş midazolam dormicum diazepam diazem desitin levetirasetam keppra fenitoin status epileptikus",
+      ageAlert: (age) => (age === "lt3m" || age === "3to6m" || age === "gt6y")
+        ? { level: "danger", pill: "Tipik yaş dışı!", text: "Tipik febril konvülsiyon 6 ay – 5 yaş (60 ay) arasındadır! Bu yaş grubunda MSS enfeksiyonu, metabolik/elektrolit bozukluğu veya epilepsi nedenlerini araştırın." }
+        : { level: "info", pill: "Tipik aralık", text: "6 ay – 5 yaş tipik aralıktır; fokal, >15 dk veya 24 saatte tekrarlayan (komplike FK) kriterlerini dışlayın." },
+      warnings: [
+        "Aktif nöbet >5 dk sürüyorsa status epileptikus riski → hemen benzodiazepin!",
+        "Komplike FK: Fokal başlangıç, >15 dk süre veya 24 saat içinde ≥2 nöbet",
+        "Menenjit / ensefalit bulgusu: Ense sertliği, bombe fontanel, peteşi/purpura, uzamış letarji",
+        "<6 ay veya >5 yaş ilk ateşli nöbet, eksik aşı (Hib/pnömokok) veya antibiyotik altında nöbet"
+      ],
+      hospitalCriteria: [
+        "Komplike FK (fokal, >15 dk, 24 sa içinde tekrar), uzamış postiktal bilinç değişikliği veya menenjit şüphesi (LP değerlendirmesi).",
+        "<12–18 ay aşıları eksik bebeklerde veya odak dışı kötü klinik tabloda gözlem/yatış.",
+        "Kan Gazı / Biyokimya: Hipoglisemi (<50–60 mg/dL — parmak ucu KŞ mutlaka bak!), Na (<130 / >150 mEq/L), Ca/Mg bozukluğu, asidoz (pH <7.25–7.30), yüksek laktat veya CRP/PCT."
+      ],
+      primaryMeds: [
+        {
+          name: "İlk 5 Dakika Stabilizasyon & KŞ Ölçümü",
+          generic: "ABC + yan yatırma + saat tutma",
+          calcDose: () => ({ badge: "O₂ + Parmak ucu KŞ + Süre tut", ml: [] }),
+          note: "Ağız içine cisim sokulmaz, çene zorlanmaz. Hipoglisemi dışlanır."
+        },
+        {
+          name: "Ateş Düşürücü (Konfor Amaçlı)",
+          generic: "Calpol 15 mg/kg (max 1000 mg) • Dolven 10 mg/kg (≥6 ay, max 400 mg)",
+          calcDose: (w) => {
+            const p = Math.min(w * 15, LIMITS.paracetamolDoseMaxMg);
+            const i = Math.min(w * 10, LIMITS.ibuprofenDoseMaxMg);
+            return {
+              badge: `Parasetamol ${fmtNum(p, 0)} mg • İbuprofen ${fmtNum(i, 0)} mg`,
+              ml: [
+                `Calpol 120/5: ${fmtNum(p/24, 1)} mL`,
+                `Calpol 250/5: ${fmtNum(p/50, 1)} mL`,
+                `Dolven 100/5: ${fmtNum(i/20, 1)} mL`
+              ]
+            };
+          },
+          ageCheck: ageIbuprofen,
+          note: "ÖNEMLİ: Ateş düşürücüler febril konvülsiyon tekrarını ÖNLEMEZ; yalnızca konfor amaçlıdır."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "1. Basamak: Midazolam (Dormicum — IV/IM/Bukkal)",
+          calcDose: (w) => {
+            const raw = w * 0.2;
+            const mg = Math.min(raw, 10);
+            return {
+              badge: `${fmtNum(mg, 2)} mg${raw > 10 ? " (tavan)" : ""} (0.15–0.2 mg/kg)`,
+              ml: [
+                `1 mg/mL (5 mg/5 mL): ${fmtNum(mg, 1)} mL`,
+                `5 mg/mL ampul: ${fmtNum(mg/5, 2)} mL`
+              ]
+            };
+          },
+          note: "Damar yolu yoksa IM/bukkal 0.2 mg/kg (max 10 mg). IV'de genelde 0.1–0.2 mg/kg (max 5–10 mg). 5× hata riskine karşı ampul konsantrasyonunu mutlaka doğrulayın!"
+        },
+        {
+          name: "1. Basamak Alt.: Diazepam IV (Diazem)",
+          calcDose: (w) => {
+            const raw = w * 0.2;
+            const maxCap = w < 20 ? 5 : 10;
+            const mg = Math.min(raw, maxCap);
+            return {
+              badge: `${fmtNum(mg, 1)} mg yavaş IV${raw > maxCap ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "10 mg/2 mL (5 mg/mL)", mgPerMl: 5 }], true)
+            };
+          },
+          note: "0.2 mg/kg yavaş IV (2–5 dk'da; <5 yaş max 5 mg, ≥5 yaş max 10 mg). Solunum depresyonuna hazır olun."
+        },
+        {
+          name: "1. Basamak (Damar Yolu Yok): Rektal Diazepam",
+          calcDose: (w) => ({
+            badge: w < 15 ? "5 mg rektal tüp" : "10 mg rektal tüp",
+            ml: [`≈0.3–0.5 mg/kg (${fmtNum(Math.min(w*0.5,10), 1)} mg, max 10 mg)`]
+          }),
+          note: "Damar yolu olmayan uzamış (>5 dk) nöbette hızlı seçenek."
+        },
+        {
+          name: "2. Basamak (Dirençli): Levetirasetam IV (Keppra)",
+          calcDose: (w) => {
+            const raw = w * 40;
+            const rawHigh = w * 60;
+            const lo = Math.min(raw, 4500);
+            const hi = Math.min(rawHigh, 4500);
+            return {
+              badge: `${fmtNum(lo, 0)}–${fmtNum(hi, 0)} mg IV${rawHigh > 4500 ? " (tavan 4500)" : ""}`,
+              ml: []
+            };
+          },
+          note: "40–60 mg/kg (max 4500 mg), 10–15 dk infüzyon. Alternatif: Fenitoin 20 mg/kg IV (max 1000–1500 mg, %0.9 NaCl içinde EKG monitörizasyonuyla)."
+        }
+      ],
+      algo: "0–5 dk: ABC + yan pozisyon + O₂ + KŞ ölç → >5 dk: 1. doz Benzodiazepin (Midazolam/Diazepam) → +5 dk sürüyorsa 2. doz → Sürüyorsa Levetirasetam IV (veya Fenitoin) + YBÜ. Basit FK'de ateş odağını bulup aileyi bilgilendir."
+    },
+    {
+      id: "ates",
+      title: "Ateş & Ağrı Kontrolü",
+      category: "Genel / Acil",
+      subtitle: "Semptomatik • Calpol / Dolven / Parol IV",
+      keywords: "ateş ağrı calpol parol dolven ibufen pedifen parasetamol ibuprofen",
+      ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "ACİL SEPSİS!", text: "<3 ay ve ≥38°C ateşte ASLA sadece ateş düşürücü verip eve göndermeyin! <1 ay mutlak yatış + tam sepsis çalışması." } :
+                       age === "3to6m" ? { level: "warn", pill: "İbuprofen yok", text: "3–6 ay arasında ibuprofen önerilmez; ilk tercih parasetamoldür." } : null,
+      warnings: [
+        "<3 ay ve ≥38°C ateş (acilen ileri değerlendirme!)",
+        "Letarji, bilinç değişikliği, konvülsiyon",
+        "Peteşi/purpura döküntüsü, ense sertliği"
+      ],
+      hospitalCriteria: [
+        "<1 ay yenidoğan tüm ateşli olgular (≥38°C) → Tam sepsis çalışması ve yatış.",
+        "1–3 ay ateşli bebekte toksik görünüm veya bozuk laboratuvar parametreleri.",
+        "Biyokimya / Lab: WBC <5000 veya >15000/mm³, CRP >20–40 mg/L, Prokalsitonin >0.5 ng/mL, kan gazında asidoz/laktat yüksekliği."
+      ],
+      primaryMeds: [
+        {
+          name: "Calpol / Parol (Parasetamol PO)",
+          generic: "10–15 mg/kg/doz, 4–6 saatte bir (max 60 mg/kg/gün ve 4000 mg/gün)",
+          calcDose: (w) => {
+            const raw = w * 15;
+            const mg = Math.min(raw, LIMITS.paracetamolDoseMaxMg);
+            const dayMax = Math.min(w * 60, LIMITS.paracetamolDayMaxMg);
+            return {
+              badge: `${fmtNum(mg, 0)} mg/doz${raw > LIMITS.paracetamolDoseMaxMg ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
+              ml: [
+                `120 mg/5 mL: ${fmtNum(mg/24, 1)} mL`,
+                `250 mg/5 mL (6+): ${fmtNum(mg/50, 1)} mL`
+              ]
+            };
+          },
+          note: "Tüm yaşlarda güvenli ilk tercih. Tek doz tavanı 1000 mg, günlük tavan 4000 mg."
+        },
+        {
+          name: "Dolven / Pedifen (İbuprofen PO)",
+          generic: "≥6 ay • 5–10 mg/kg/doz, 6–8 saatte bir",
+          calcDose: (w) => {
+            const raw = w * 10;
+            const mg = Math.min(raw, LIMITS.ibuprofenDoseMaxMg);
+            const dayMax = Math.min(w * 40, LIMITS.ibuprofenDayMaxMg);
+            return {
+              badge: `${fmtNum(mg, 0)} mg/doz${raw > LIMITS.ibuprofenDoseMaxMg ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
+              ml: [`100 mg/5 mL: ${fmtNum(mg/20, 1)} mL`]
+            };
+          },
+          ageCheck: ageIbuprofen,
+          note: "Dehidratasyon ve suçiçeğinde kaçının! Pediatrik ateş/ağrı tek doz tavan 400 mg (ağır/adolesan ağrıda hekim kararıyla 600 mg)."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Parol IV Flakon (10 mg/mL)",
+          calcDose: (w) => {
+            const isSmall = w < 10;
+            const raw = isSmall ? w * 7.5 : w * 15;
+            const mg = Math.min(raw, 1000);
+            const dayMax = w < 10 ? w * 30 : (w < 50 ? Math.min(w * 60, 3000) : 4000);
+            return {
+              badge: `${fmtNum(mg, 0)} mg IV${raw > 1000 ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
+              ml: [`10 mg/mL flakon: ${fmtNum(mg/10, 1)} mL`]
+            };
+          },
+          note: "15 dk IV infüzyon. <10 kg: 7.5 mg/kg/doz (max 30 mg/kg/gün)! 10–50 kg: 15 mg/kg/doz (max 3000 mg/gün). ≥50 kg: 1000 mg/doz (max 4000 mg/gün)."
+        }
+      ],
+      algo: "Ateşin derecesinden çok çocuğun genel durumu önemlidir. <3 ay ateşte asla sadece düşürücü verip eve gönderme."
+    },
+    {
+      id: "impetigo",
+      title: "İmpetigo / Yüzeyel Cilt Enf.",
+      category: "Dermatoloji",
+      subtitle: "Bal rengi kabuk • Bactroban / Augmentin",
+      keywords: "impetigo cilt yara bactroban fucidin augmentin sefazolin",
+      warnings: [
+        "Hızla yayılan kızarıklık veya ısı artışı (selülit şüphesi)",
+        "Ateş veya sistemik toksisite bulguları",
+        "Yaygın büllöz tutulum"
+      ],
+      hospitalCriteria: [
+        "Hızlı yayılan selülit, lenfanjit, nekrotizan fasiit şüphesi (orantısız şiddetli ağrı!) veya sistemik enfeksiyon.",
+        "Biyokimya / Lab: Belirgin CRP/lökositoz, hiponatremi veya laktat artışı (ağır yumuşak doku enfeksiyonu uyarısı)."
+      ],
+      primaryMeds: [
+        {
+          name: "Bactroban / Fucidin Krem (Topikal)",
+          generic: "Sınırlı lezyon • Günde 2–3 kez",
+          calcDose: () => ({ badge: "7–10 gün topikal", ml: [] }),
+          note: "Kabuklar ılık suyla nazikçe temizlenerek sürülür."
+        },
+        {
+          name: "Augmentin (Yaygın lezyon)",
+          generic: "40–50 mg/kg/gün PO, 2 dozda",
+          mgPerKgDay: 45, maxDayMg: 1500, doses: 2,
+          forms: [
+            { label: "400/57 mg/5 mL", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+          ],
+          ageCheck: ageYoungPoAbx
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Sefazolin IV (Ağır selülit eşlik ediyorsa)",
+          calcDose: (w) => {
+            const raw = w * 25;
+            const mg = Math.min(raw, 1000);
+            return { badge: `${fmtNum(mg, 0)} mg/doz IV (8 saatte bir)${raw > 1000 ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "Sistemik bulgu/yaygın selülitte."
+        }
+      ],
+      algo: "Az sayıda lezyon → Topikal. Yaygın/büllöz → Oral antibiyotik. Selülit/ateş → IV antibiyotik + yatış."
+    },
+    {
+      id: "pisik",
+      title: "Pişik (Diaper Dermatit)",
+      category: "Dermatoloji",
+      subtitle: "Bez bölgesi kızarıklık • Desitin / Bepanthol / Trosyd",
+      keywords: "pişik diaper bez kızarıklık desitin bepanthol hametan trosyd mikostatin",
+      ageAlert: (age) => age === "gt6y" ? { level: "info", pill: "Bez dışı?", text: ">6 yaşta bez bölgesi dışı dermatit, kontakt dermatit veya enfeksiyonları değerlendirin." } : null,
+      warnings: [
+        "Parlak kırmızı, sınırları keskin, kıvrım yerlerini (inguinal) de tutan ve etrafında uydu (satellit) püstüller olan döküntü → Candida (mantar) süperinfeksiyonu!",
+        "Bal rengi kabuklanma, püstül veya hızlı yayılım → Bakteriyel süperinfeksiyon (impetigo / selülit)",
+        "Tedaviye dirençli, ağır ülseratif veya sistemik bulgulu döküntüler"
+      ],
+      hospitalCriteria: [
+        "Sadece basit pişikte yatış gerekmez; ancak ikincil ağır bakteriyel selülit, ateş veya sistemik toksisite gelişirse yatış gerekir.",
+        "Şüpheli olgularda: Açıklanamayan ağır/nekrotizan perianal lezyonda immün yetmezlik veya malnütrisyon açısından ileri değerlendirme."
+      ],
+      primaryMeds: [
+        {
+          name: "Desitin / Bepanthol / Hametan",
+          generic: "İrritan pişikte bariyer krem",
+          calcDose: () => ({ badge: "Her bez değişiminde kalın tabaka", ml: [] }),
+          note: "Çinko oksit içerikli kremler ilk tercihtir."
+        },
+        {
+          name: "Trosyd / Mikostatin (Antifungal)",
+          generic: "Mantar (uydu lezyon) varsa",
+          calcDose: () => ({ badge: "Günde 2 kez ince tabaka (7–10 gün)", ml: [] }),
+          note: "Üzerine bariyer krem sürülebilir."
+        }
+      ],
+      ivMeds: [],
+      algo: "Sık bez değişimi + havalandırma + ılık suyla temizlik (alkollü ıslak mendilden kaçın)."
+    },
+    {
+      id: "konstipasyon",
+      title: "Fonksiyonel Konstipasyon (Kabızlık)",
+      category: "GIS / Sıvı",
+      subtitle: "Sert/seyrek dışkılama • Duphalac / PEG 3350",
+      keywords: "kabızlık konstipasyon duphalac laktüloz peg makrogol libalaks",
+      warnings: [
+        "Yenidoğan döneminde mekonyum çıkışının >48 saat gecikmesi",
+        "Büyüme geriliği, karında belirgin distansiyon, safralı kusma",
+        "Kanlı dışkı (anal fissür dışı), bel bölgesinde gamze/tüylenme (spinal anomali şüphesi)",
+        "İdrar kaçırma veya alt ekstremitede nörolojik bulgular"
+      ],
+      hospitalCriteria: [
+        "Oral tedaviye yanıtsız ağır fekal impaksiyon, safralı kusma veya ileus/obstrüksiyon şüphesi.",
+        "Biyokimya / Lab: Elektrolit bozukluğu (hipokalemi, hiperkalsemi) veya tiroid/çölyak şüphesinde ileri tetkik."
+      ],
+      primaryMeds: [
+        {
+          name: "Duphalac (Laktüloz Şurup)",
+          generic: "1–3 mL/kg/gün PO, 1–2 dozda (tavan 60 mL/gün)",
+          calcDose: (w) => {
+            const lo = Math.min(w * 1, 60);
+            const hi = Math.min(w * 2, 60);
+            return {
+              badge: `${fmtNum(lo, 0)}–${fmtNum(hi, 0)} mL/gün${w * 2 > 60 ? " (tavan 60)" : ""}`,
+              ml: []
+            };
+          },
+          note: "Dışkı kıvamına göre titre edilir. İdame tedavisi en az 2 ay sürdürülmelidir."
+        },
+        {
+          name: "PEG 3350 (Makrogol)",
+          generic: "İdame: 0.4–0.8 g/kg/gün (tavan 17 g/gün)",
+          calcDose: (w) => {
+            const raw = w * 0.5;
+            const g = Math.min(raw, 17);
+            return { badge: `${fmtNum(g, 1)} g/gün PO${raw > 17 ? " (tavan)" : ""}`, ml: [] };
+          },
+          ageCheck: agePeg,
+          note: "≥6 ay/2 yaş için en etkili seçenek."
+        }
+      ],
+      ivMeds: [],
+      algo: "1) Varsa boşaltım (yüksek doz PEG veya Libalaks) → 2) İdame (Duphalac/PEG) → 3) Lif + su + tuvalet eğitimi."
+    },
+    {
+      id: "konjonktivit",
+      title: "Akut Konjonktivit (Kırmızı Göz)",
+      category: "KBB / Enfeksiyon",
+      subtitle: "Gözde çapaklanma • Tobrased / Vigamox / Zaditen",
+      keywords: "göz çapaklanma konjonktivit tobrased vigamox zaditen suni gözyaşı",
+      ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "<28 gün dikkat!", text: "Yenidoğan (<28 gün) pürülan konjonktivitte gonokoksik/klamidyaya bağlı yatış ve sistemik tedavi riski vardır!" } : null,
+      warnings: [
+        "Şiddetli göz ağrısı, fotofobi, görme azalması",
+        "Korneal bulanıklık, pupilla asimetrisi veya kontakt lens kullanımı",
+        "Göz kapağında belirgin şişlik/kızarıklık (periorbital/orbital selülit)",
+        "Yenidoğan dönemi (<28 gün) pürülan akıntı"
+      ],
+      hospitalCriteria: [
+        "Orbital selülit şüphesi (proptozis, göz hareketlerinde ağrı/kısıtlılık, çift görme) → Acil yatış ve IV antibiyotik.",
+        "Yenidoğan (<28 gün) pürülan konjonktiviti (gonokoksik risk nedeniyle yatış ve sistemik tedavi değerlendirmesi)."
+      ],
+      primaryMeds: [
+        {
+          name: "Tobrased / Vigamox Damla",
+          generic: "Bakteriyel (sarı-yeşil pürülan akıntı)",
+          calcDose: () => ({ badge: "Günde 4 kez 1–2 damla (5–7 gün)", ml: [] }),
+          note: "Kontakt lens kullanıcılarında Vigamox tercih edilir."
+        },
+        {
+          name: "Zaditen + Suni Gözyaşı",
+          generic: "Alerjik (kaşıntılı, sulu) / Viral",
+          calcDose: () => ({ badge: "Günde 2–4 kez 1 damla", ml: [] }),
+          note: "Viral olgular kendiliğinden düzelir."
+        }
+      ],
+      ivMeds: [],
+      algo: "Sarı çapaklanma → Antibiyotikli damla. Kaşıntı → Antialerjik damla. Sulu/viral → Suni gözyaşı + hijyen."
+    },
+    {
+      id: "urtiker",
+      title: "Akut Ürtiker (Kurdeşen)",
+      category: "Acil / Alerji",
+      subtitle: "Kaşıntılı kabarıklık • Zyrtec / Aerius / Avil IV",
+      keywords: "ürtiker urtiker kurdeşen alerji kaşıntı zyrtec setirizin aerius desloratadin avil prednol",
+      warnings: [
+        "Solunum sıkıntısı, hırıltı, ses kısıklığı, öksürük",
+        "Dil/dudak/boğazda şişlik (anjiyoödem)",
+        "Tekrarlayan kusma, karın ağrısı, baş dönmesi/hipotansiyon",
+        "ÖNEMLİ: Sistemik tutulum varsa bu tablo ANAFİLAKSİDİR → IM Adrenalin!"
+      ],
+      hospitalCriteria: [
+        "İzole ürtikerde yatış gerekmez; ancak anjiyoödem (özellikle havayolu) veya anafilaksi bulguları eşlik ederse gözlem/yatış gerekir.",
+        "Kan Gazı / Lab: Solunum sıkıntısı veya hipotansiyon gelişirse anafilaksi kriterleri üzerinden izlem."
+      ],
+      primaryMeds: [
+        {
+          name: "Zyrtec (Setirizin — 2. kuşak)",
+          generic: "Şurup 5 mg/5 mL • Damla 10 mg/mL (≈0.5 mg/damla)",
+          calcDose: (w) => {
+            const mg = w < 15 ? 2.5 : 5;
+            return {
+              badge: `${fmtNum(mg, 1)} mg günde 1–2 kez`,
+              ml: [
+                `Şurup (1 mg/mL): ${fmtNum(mg, 1)} mL`,
+                `Damla (0.5 mg/dml): ${fmtNum(mg * 2, 0)} damla`
+              ]
+            };
+          },
+          ageCheck: (age) => age === "lt3m" ? { level: "warn", text: "⚠️ Setirizin genelde ≥6 ay önerilir; <6 ay hekim değerlendirmesi gerekir." } : null,
+          note: "Uyku yapmayan 2. kuşak antihistaminik ilk tercihtir."
+        },
+        {
+          name: "Aerius (Desloratadin — 2. kuşak)",
+          generic: "Şurup 2.5 mg/5 mL (0.5 mg/mL) • Günde 1 kez (yaşa göre!)",
+          calcDose: (w) => {
+            const mg = w < 10 ? 1 : (w < 20 ? 1.25 : (w < 40 ? 2.5 : 5));
+            return {
+              badge: `${fmtNum(mg, mg === 1.25 ? 2 : 1)} mg günde 1 kez*`,
+              ml: [`Şurup (0.5 mg/mL): ${fmtNum(mg / 0.5, 1)} mL`]
+            };
+          },
+          ageCheck: (age) => age === "lt3m" || age === "3to6m"
+            ? { level: "warn", text: "⚠️ Aerius ≥6 ay onaylıdır (6–11 ay: 1 mg [2 mL], 1–5 yaş: 1.25 mg [2.5 mL], 6–11 yaş: 2.5 mg [5 mL], ≥12 yaş: 5 mg [10 mL])." } : null,
+          note: "*Aerius yaş bazlı dozlanır (kilo tahmini yalnızca hatırlatma amaçlıdır): 6–11 ay 1 mg (2 mL) • 1–5 yaş 1.25 mg (2.5 mL) • 6–11 yaş 2.5 mg (5 mL) • ≥12 yaş 5 mg (10 mL)."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Avil Ampul (Feniramin IV/IM)",
+          calcDose: (w) => {
+            const raw = w * 0.5;
+            const mg = Math.min(raw, 45.5);
+            return {
+              badge: `${fmtNum(mg, 1)} mg yavaş IV/IM${raw > 45.5 ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "45.5 mg/2 mL (22.75 mg/mL)", mgPerMl: 22.75 }], true)
+            };
+          },
+          note: "Acil başvuruda 0.5–1 mg/kg (max 45.5 mg). Sedasyon yapar."
+        },
+        {
+          name: "Prednol-L IV (Metilprednizolon)",
+          calcDose: (w) => {
+            const raw = w * 1.5;
+            const mg = Math.min(raw, 40);
+            return { badge: `${fmtNum(mg, 0)} mg IV tek doz${raw > 40 ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "Yaygın/dirençli ürtiker veya eşlik eden ödemde."
+        }
+      ],
+      algo: "Anafilaksi dışla → İzole ürtikerde 2. kuşak antihistaminik (acil/yaygın ise Avil + Prednol IV)."
+    },
+    {
+      id: "kilkurdu",
+      title: "Kıl Kurdu (Oksiyüriyazis)",
+      category: "GIS / Sıvı",
+      subtitle: "Gece makatta kaşıntı • Kontil / Andazol",
+      keywords: "kıl kurdu parazit oksiyür kontil andazol pirantel albendazol",
+      warnings: [
+        "Tekrarlayan bulaşı önlemek için TÜM EV HALKI aynı gün tedavi edilmelidir.",
+        "İlaçtan 2 hafta sonra 2. doz (tekrar doz) mutlaka yapılmalıdır!"
+      ],
+      hospitalCriteria: [
+        "Kıl kurdunda yatış endikasyonu yoktur; ayaktan aile boyu tedavi ve hijyen önlemleriyle izlenir."
+      ],
+      primaryMeds: [
+        {
+          name: "Kontil (Pirantel pamoat)",
+          generic: "11 mg/kg tek doz PO (max 1 g)",
+          calcDose: (w) => {
+            const raw = w * 11;
+            const mg = Math.min(raw, 1000);
+            return {
+              badge: `${fmtNum(mg, 0)} mg tek doz${raw > 1000 ? " (tavan)" : ""}`,
+              ml: mgToMlChips(mg, [{ label: "250 mg/5 mL (50 mg/mL)", mgPerMl: 50 }])
+            };
+          },
+          ageCheck: agePyrantel,
+          note: "14 gün sonra 2. doz tekrarlanır!"
+        },
+        {
+          name: "Andazol (Albendazol)",
+          generic: "≥2 yaş • 400 mg tek doz PO",
+          calcDose: () => ({ badge: "400 mg tek doz (14 gün sonra tekrar)", ml: [] }),
+          ageCheck: ageAlbendazole,
+          note: "Alternatif seçenek. 1–2 yaşta yarım doz (200 mg) bazı rehberlerde kullanılsa da KÜB'ü kontrol edin."
+        }
+      ],
+      ivMeds: [],
+      algo: "Tüm aileye aynı gün doz + 14. gün tekrar + sabah duşu + tırnak kesimi + çarşaf yıkama."
+    },
+    {
+      id: "kolik",
+      title: "İnfantil Kolik (Gaz Sancısı)",
+      category: "GIS / Sıvı",
+      subtitle: "Akşam ağlama nöbetleri • Metsil / Sab Simplex / Biogaia",
+      keywords: "kolik gaz sancısı bebek ağlama metsil sab simplex biogaia",
+      ageAlert: (age) => (age === "2to6y" || age === "gt6y")
+        ? { level: "info", pill: "Bebeklik tablosu", text: "İnfantil kolik tipik olarak 3–4. ayda düzelir. Bu yaşta karın ağrısının diğer organik nedenlerini araştırın." }
+        : null,
+      warnings: [
+        "Ateş (≥38°C), safralı kusma, kanlı dışkı",
+        "Kilo alımında duraklama / büyüme geriliği",
+        "İdrar yaparken ağlama, belirgin karın sertliği/distansiyon",
+        "Susturulamayan ani başlangıçlı ağlama (invajinasyon, kasık fıtığı boğulması, saç turnikesi vb. dışla!)"
+      ],
+      hospitalCriteria: [
+        "İnfantil kolikte yatış gerekmez. Ancak susturulamayan ağlamaya ateş, safralı kusma, kanlı dışkı veya letarji eşlik ediyorsa (invajinasyon, sepsis, boğulmuş fıtık) acil yatış/gözlem gerekir."
+      ],
+      primaryMeds: [
+        {
+          name: "Metsil / Sab Simplex (Simetikon)",
+          generic: "Semptomatik gaz damlası",
+          calcDose: () => ({ badge: "Beslenme sonrası 10–15 damla", ml: [] }),
+          note: "Kanıtı sınırlıdır ancak güvenlidir."
+        },
+        {
+          name: "Biogaia (L. reuteri probiyotik)",
+          generic: "Özellikle anne sütü alan bebeklerde",
+          calcDose: () => ({ badge: "Günde 1 kez 5 damla", ml: [] }),
+          note: "Ağlama süresini azaltmaya yardımcı olabilir."
+        }
+      ],
+      ivMeds: [],
+      algo: "Kırmızı bayrakları dışla → Aileyi bilgilendir (3–4. ayda kendiliğinden geçer) → Sakinleştirme teknikleri (kundağa alma, beyaz gürültü, karın masajı)."
+    }
+  ];
+
+  // Durum yönetimi + localStorage
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      return JSON.parse(raw) || {};
+    } catch { return {}; }
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        theme: document.documentElement.getAttribute("data-theme"),
+        weight: weightInput.value,
+        age: ageSelect.value
+      }));
+    } catch { /* gizli mod / depolama kapalı */ }
+  }
+
+  let activeCategory = "Tümü";
+  const openIds = new Set(["age"]);
+
+  const categories = ["Tümü", ...new Set(DISEASES.map(d => d.category))];
+  const chipsEl = document.getElementById("categoryChips");
+  const containerEl = document.getElementById("cardsContainer");
+  const searchInput = document.getElementById("searchInput");
+  const weightInput = document.getElementById("weightInput");
+  const ageSelect = document.getElementById("ageSelect");
+  const countInfo = document.getElementById("countInfo");
+  const fluidBanner = document.getElementById("fluidBanner");
+  const ageBanner = document.getElementById("ageBanner");
+  const themeBtn = document.getElementById("themeBtn");
+  const toggleAllBtn = document.getElementById("toggleAllBtn");
+
+  // Kayıtlı tercihleri uygula
+  const saved = loadState();
+  if (saved.theme === "dark" || saved.theme === "light") {
+    document.documentElement.setAttribute("data-theme", saved.theme);
+    themeBtn.textContent = saved.theme === "dark" ? "☀️" : "🌙";
+  }
+  if (saved.weight !== undefined && saved.weight !== "") {
+    weightInput.value = saved.weight;
+  }
+  if (saved.age && AGE_LABELS[saved.age]) {
+    ageSelect.value = saved.age;
+  }
+
+  function parseWeight() {
+    const raw = weightInput.value.trim();
+    if (raw === "") return null;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < LIMITS.weightMin || n > LIMITS.weightMax) return null;
+    return n;
+  }
+
+  function renderChips() {
+    chipsEl.innerHTML = categories.map(cat =>
+      `<button class="chip ${cat === activeCategory ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+    ).join("");
+    chipsEl.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.cat;
+        renderChips();
+        renderCards();
+      });
+    });
+  }
+
+  function evalMed(m, w, age, isIv = false) {
+    const ageNote = typeof m.ageCheck === "function" ? m.ageCheck(age) : null;
+    if (w === null) {
+      return { badge: "Kilo girin", ml: [], missing: true, ageNote };
+    }
+    if (typeof m.calcDose === "function") {
+      const res = m.calcDose(w);
+      return { badge: res.badge, ml: res.ml || [], missing: false, ageNote };
+    }
+    const rawDay = w * m.mgPerKgDay;
+    const totalDay = Math.min(rawDay, m.maxDayMg);
+    const perDose = totalDay / m.doses;
+    const capped = rawDay > m.maxDayMg ? " (tavan)" : "";
+    const badge = `${fmtNum(perDose, 0)} mg/doz × ${m.doses} (${fmtNum(totalDay, 0)} mg/gün)${capped}`;
+    const ml = mgToMlChips(perDose, m.forms, isIv);
+    return { badge, ml, missing: false, ageNote };
+  }
+
+  function renderMedList(meds, w, age, isIv = false) {
+    return meds.map(m => {
+      const res = evalMed(m, w, age, isIv);
+      const itemCls = res.ageNote ? (res.ageNote.level === "danger" ? "med-danger" : "med-warn") : "";
+      const borderStyle = isIv && !res.ageNote ? 'style="border-color:rgba(124,58,237,0.3);"' : "";
+      const badgeCls = res.missing ? "dose-badge missing" : (isIv ? "dose-badge iv" : "dose-badge");
+      return `
+        <div class="med-item ${itemCls}" ${borderStyle}>
+          <div class="med-top">
+            <div>
+              <div class="med-name">${escapeHtml(m.name)}</div>
+              ${m.generic ? `<div class="med-generic">${escapeHtml(m.generic)}</div>` : ""}
+            </div>
+            <span class="${badgeCls}">${escapeHtml(res.badge)}</span>
+          </div>
+          ${res.ml.length ? `
+            <div class="ml-row">
+              ${res.ml.map(x => `<span class="ml-chip ${isIv ? "iv-ml" : ""}">📦 ${escapeHtml(x)}</span>`).join("")}
+            </div>` : ""}
+          ${res.ageNote ? `<div class="med-age-note ${res.ageNote.level === "danger" ? "danger" : ""}">${escapeHtml(res.ageNote.text)}</div>` : ""}
+          ${m.note ? `<div class="med-detail">${escapeHtml(m.note)}</div>` : ""}
+        </div>`;
+    }).join("");
+  }
+
+  function renderCards() {
+    const w = parseWeight();
+    const age = ageSelect.value;
+    const rawQ = searchInput.value.trim();
+    const qTr = trLower(rawQ);
+    const qFold = foldTr(rawQ);
+
+    weightInput.classList.toggle("input-invalid", w === null);
+
+    // Üst sıvı banner'ı
+    if (w === null) {
+      fluidBanner.className = "fluid-banner invalid";
+      fluidBanner.innerHTML = `⚠️ Geçerli bir kilo girin (${LIMITS.weightMin}–${LIMITS.weightMax} kg). Güvenlik nedeniyle otomatik 10 kg varsayılmadı ve doz hesaplanmadı.`;
+    } else {
+      const b = calcBolus(w);
+      const h = calcHolliday(w);
+      fluidBanner.className = "fluid-banner";
+      fluidBanner.innerHTML = `
+        <div><strong>${fmtNum(w, 1)} kg Hızlı Acil Özet:</strong> %0.9 NaCl Yükleme: <strong>${fmtNum(b.val, 0)} mL</strong>${b.capped ? " (tavan)" : " (20 mL/kg)"}</div>
+        <div>Holliday-Segar İdame: <strong>${fmtNum(h.val, 0)} mL/gün</strong> (<strong>${fmtNum(h.val / 24, 1)} mL/saat</strong>)${h.capped ? " • tavan" : ""}</div>
+      `;
+    }
+
+    // Üst yaş banner'ı
+    const gb = AGE_GLOBAL_BANNERS[age];
+    if (gb) {
+      ageBanner.innerHTML = `<div class="age-banner ${gb.level}">${escapeHtml(gb.text)}</div>`;
+    } else {
+      ageBanner.innerHTML = "";
+    }
+
+    const filtered = DISEASES.filter(d => {
+      const catOk = activeCategory === "Tümü" || d.category === activeCategory;
+      if (!catOk) return false;
+      if (!rawQ) return true;
+      const medsText = [...(d.primaryMeds || []), ...(d.ivMeds || [])]
+        .map(m => `${m.name || ""} ${m.generic || ""}`).join(" ");
+      const hay = `${d.title} ${d.subtitle} ${d.category} ${d.keywords} ${medsText}`;
+      return trLower(hay).includes(qTr) || foldTr(hay).includes(qFold);
+    });
+
+    const ageTxt = age !== "any" ? ` • Yaş: ${AGE_LABELS[age]}` : "";
+    countInfo.textContent = `${filtered.length} / ${DISEASES.length} başlık gösteriliyor${ageTxt}`;
+
+    if (!filtered.length) {
+      containerEl.innerHTML = `<div class="empty-state">Aramanızla eşleşen başlık veya ilaç bulunamadı. Kategoriyi "Tümü" yapıp tekrar deneyin.</div>`;
+      return;
+    }
+
+    containerEl.innerHTML = filtered.map(d => {
+      const isOpen = openIds.has(d.id) || rawQ.length >= 2;
+      const cardAge = typeof d.ageAlert === "function" ? d.ageAlert(age) : null;
+      const weightLabel = w === null ? "kilo girin" : `${fmtNum(w, 1)} kg`;
+
+      return `
+        <article class="card ${isOpen ? "open" : ""}" data-id="${d.id}">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <div class="card-title">
+                ${escapeHtml(d.title)}
+                <span class="cat-pill">${escapeHtml(d.category)}</span>
+                ${cardAge && cardAge.pill ? `<span class="age-pill ${cardAge.level}">${escapeHtml(cardAge.pill)}</span>` : ""}
+              </div>
+              <div class="card-sub">${escapeHtml(d.subtitle)}</div>
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="card-body">
+            ${cardAge ? `<div class="card-age-alert ${cardAge.level}">${escapeHtml(cardAge.text)}</div>` : ""}
+
+            ${d.warnings?.length ? `
+              <div class="section">
+                <h3 class="section-title">🚨 Hızlı Değerlendirme &amp; Kırmızı Bayraklar</h3>
+                <div class="warning-box">
+                  <ul>${d.warnings.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+                </div>
+              </div>` : ""}
+
+            ${d.hospitalCriteria?.length ? `
+              <div class="section">
+                <h3 class="section-title">🏥 Yatış Kriterleri &amp; Biyokimya / Kan Gazı</h3>
+                <div class="hosp-box">
+                  <ul>${d.hospitalCriteria.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+                </div>
+              </div>` : ""}
+
+            ${d.primaryMeds?.length ? `
+              <div class="section">
+                <h3 class="section-title">💊 Poliklinik Spot Reçete (${escapeHtml(weightLabel)})</h3>
+                <div class="med-list">
+                  ${renderMedList(d.primaryMeds, w, age, false)}
+                </div>
+              </div>` : ""}
+
+            ${d.ivMeds?.length ? `
+              <div class="section">
+                <h3 class="section-title">🚑 Acil Servis / Akut IV Başvuru (${escapeHtml(weightLabel)})</h3>
+                <div class="iv-box">
+                  ${renderMedList(d.ivMeds, w, age, true)}
+                </div>
+              </div>` : ""}
+
+            ${d.algo ? `
+              <div class="section">
+                <h3 class="section-title">🧭 Kısa Tedavi Algoritması</h3>
+                <div class="algo-box">${escapeHtml(d.algo)}</div>
+              </div>` : ""}
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    containerEl.querySelectorAll(".card-header").forEach(hdr => {
+      hdr.addEventListener("click", () => {
+        const card = hdr.parentElement;
+        const id = card.dataset.id;
+        if (openIds.has(id)) openIds.delete(id);
+        else openIds.add(id);
+        card.classList.toggle("open");
+      });
+    });
+  }
+
+  searchInput.addEventListener("input", renderCards);
+  weightInput.addEventListener("input", () => { saveState(); renderCards(); });
+  ageSelect.addEventListener("change", () => { saveState(); renderCards(); });
+
+  themeBtn.addEventListener("click", () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    themeBtn.textContent = isDark ? "🌙" : "☀️";
+    saveState();
+  });
+
+  let allExpanded = false;
+  toggleAllBtn.addEventListener("click", () => {
+    allExpanded = !allExpanded;
+    if (allExpanded) {
+      DISEASES.forEach(d => openIds.add(d.id));
+      toggleAllBtn.textContent = "Tümünü Kapat";
+    } else {
+      openIds.clear();
+      toggleAllBtn.textContent = "Tümünü Aç";
+    }
+    renderCards();
+  });
+
+  renderChips();
+  renderCards();
+</script>
+</body>
+</html>
