@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pediatrik Spot Rehber — Doz, mL &amp; Algoritmalar</title>
-  <meta name="description" content="Çevrimdışı pediatrik doz, mL ölçek, yaş uyarısı ve acil algoritmalar hızlı başvuru rehberi." />
+  <meta name="description" content="Pediatrik doz, mL ölçek, döküntülü/bulaşıcı hastalıklar için açık lisanslı gerçek fotoğraf, izolasyon, yaş uyarısı ve acil algoritmalar rehberi." />
   <meta name="theme-color" content="#2563eb" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -38,6 +38,12 @@
       --success-bg: #f0fdf4;
       --success-border: #22c55e;
       --success-text: #166534;
+      --iso-bg: #ecfeff;
+      --iso-border: #0891b2;
+      --iso-text: #155e75;
+      --dx-bg: #fdf2f8;
+      --dx-border: #db2777;
+      --dx-text: #9d174d;
       --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
       --radius: 14px;
       --radius-sm: 10px;
@@ -69,6 +75,12 @@
       --success-bg: rgba(34, 197, 94, 0.14);
       --success-border: #4ade80;
       --success-text: #bbf7d0;
+      --iso-bg: rgba(6, 182, 212, 0.14);
+      --iso-border: #22d3ee;
+      --iso-text: #a5f3fc;
+      --dx-bg: rgba(219, 39, 119, 0.14);
+      --dx-border: #f472b6;
+      --dx-text: #fbcfe8;
       --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
@@ -486,6 +498,22 @@
       color: var(--iv-text);
       border-color: rgba(124, 58, 237, 0.35);
     }
+    .ml-chip.tab-ml {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: rgba(34, 197, 94, 0.38);
+    }
+    .ml-chip.alt-ml {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+    .ml-muted-note {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
     .med-age-note {
       margin-top: 6px;
       padding: 4px 8px;
@@ -515,6 +543,39 @@
       font-size: 13px;
       color: var(--warn-text);
     }
+    .dx-box {
+      background: var(--dx-bg);
+      border: 1px solid rgba(219, 39, 119, 0.28);
+      border-left: 4px solid var(--dx-border);
+      border-radius: var(--radius-xs);
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--dx-text);
+    }
+    .iso-box {
+      background: var(--iso-bg);
+      border: 1px solid rgba(8, 145, 178, 0.3);
+      border-left: 4px solid var(--iso-border);
+      border-radius: var(--radius-xs);
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--iso-text);
+    }
+    .iso-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .iso-box li + li { margin-top: 3px; }
+    .weight-age-hint {
+      width: 100%;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 7px;
+      padding: 5px 9px;
+    }
     .empty-state {
       text-align: center;
       padding: 28px 16px;
@@ -523,6 +584,295 @@
       border: 1px dashed var(--border);
       border-radius: var(--radius);
       font-size: 13.5px;
+    }
+    /* Klinik Fotoğraf Galerisi */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .photo-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-label {
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .photo-stage {
+      position: relative;
+      background: #0f172a;
+      aspect-ratio: 4 / 3;
+      max-height: 250px;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .photo-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+    .photo-stage.blurred img {
+      filter: blur(18px) brightness(0.75);
+      transform: scale(1.08);
+    }
+    .photo-stage:hover img {
+      opacity: 0.94;
+    }
+    .photo-zoom-pill {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+    .photo-privacy-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.56);
+      color: #fff;
+      text-align: center;
+      padding: 12px;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .photo-privacy-overlay strong { font-size: 12.5px; }
+    .photo-privacy-overlay span { font-size: 11px; opacity: 0.9; }
+    .photo-placeholder {
+      padding: 18px 12px;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 12px;
+      background: var(--surface-2);
+    }
+    .photo-spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .photo-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-wrap: wrap;
+    }
+    .photo-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .photo-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .photo-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .photo-btn:disabled { opacity: 0.45; cursor: default; }
+    .photo-idx {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 34px;
+      text-align: center;
+    }
+    .photo-meta {
+      padding: 0 9px 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface);
+      line-height: 1.38;
+    }
+    .photo-meta a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .photo-meta a:hover { text-decoration: underline; }
+    .photo-lic {
+      display: inline-block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 5px;
+      padding: 0 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .photo-note {
+      display: block;
+      margin-top: 3px;
+      font-size: 10.5px;
+      font-style: italic;
+    }
+
+    /* Tam Ekran Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(2, 6, 23, 0.96);
+      color: #f8fafc;
+      display: none;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      flex-shrink: 0;
+    }
+    .lightbox-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .lb-btn {
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      border-radius: 9px;
+      padding: 7px 10px;
+      min-width: 38px;
+      min-height: 38px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .lb-btn:hover { background: rgba(59, 130, 246, 0.45); border-color: #60a5fa; }
+    .lb-btn:disabled { opacity: 0.35; cursor: default; }
+    .lb-close {
+      background: rgba(220, 38, 38, 0.85);
+      border-color: #f87171;
+      font-size: 16px;
+    }
+    .lightbox-stage {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pinch-zoom pan-x pan-y;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+      transition: width 0.2s ease;
+    }
+    .lightbox-stage.zoomed {
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .lightbox-stage.zoomed img {
+      max-width: none;
+      max-height: none;
+      width: 200%;
+      min-width: 720px;
+      height: auto;
+    }
+    .lightbox-foot {
+      padding: 9px 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .lightbox-foot a {
+      color: #93c5fd;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .lightbox-foot a:hover { text-decoration: underline; }
+    .lightbox-warn {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      color: #fde68a;
     }
     .disclaimer {
       font-size: 11.5px;
@@ -540,7 +890,7 @@
     <div class="top-row">
       <div class="brand">
         🩺 Pediatrik Spot Rehber
-        <span class="brand-badge">19 Başlık • mL + Yaş + Tavan</span>
+        <span class="brand-badge">27 Başlık • Açık Lisans Foto</span>
       </div>
       <div class="header-actions">
         <button class="btn" id="toggleAllBtn" type="button">Tümünü Aç</button>
@@ -551,7 +901,7 @@
     <div class="controls-grid">
       <div class="search-wrap">
         <label class="field-label" for="searchInput">Hastalık veya Ticari İlaç Ara (TR uyumlu)</label>
-        <input class="input" id="searchInput" type="search" placeholder="Hastalık veya ilaç ara (ör. Augmentin, Krup, FK)" />
+        <input class="input" id="searchInput" type="search" placeholder="Hastalık/ilaç ara (ör. ES 600, Suçiçeği, FK)" />
       </div>
       <div>
         <label class="field-label" for="weightInput">Kilo (1–120 kg)</label>
@@ -579,14 +929,31 @@
   <div id="ageBanner"></div>
   <div class="status-bar">
     <span id="countInfo"></span>
-    <span>Çevrimdışı tek dosya • Kilo/yaş/tema tarayıcıda saklanır</span>
+    <span>Çevrimiçi görsel destekli (Wikimedia / Wikipedia) • Kilo/yaş/tema tarayıcıda saklanır</span>
   </div>
   <div id="cardsContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
 
   <div class="disclaimer">
-    Bu rehber hızlı klinik hatırlatma amaçlıdır. Tüm dozlar, mL ölçek hesapları, yaş sınırları, tavan değerler ve sıvı/ilaç protokolleri uygulama öncesinde güncel KÜB/KT ve kurum protokolleriyle doğrulanmalıdır. Adrenalin ve midazolam gibi farklı konsantrasyonlarda üretilen ampullerde mutlaka etiket kontrolü yapınız.
+    Bu rehber hızlı klinik hatırlatma amaçlıdır. Tüm dozlar, mL ölçek hesapları, yaş sınırları, tavan değerler ve sıvı/ilaç protokolleri uygulama öncesinde güncel KÜB/KT ve kurum protokolleriyle doğrulanmalıdır. Adrenalin ve midazolam gibi farklı konsantrasyonlarda üretilen ampullerde mutlaka etiket kontrolü yapınız. Klinik fotoğraflar Wikimedia Commons / Wikipedia API üzerinden açık lisans kontrolüyle çevrimiçi çekilir; her görselin lisansı, sahibi ve kaynak bağlantısı altında gösterilir ve tek başına tanı koydurmaz.
   </div>
 </main>
+
+<!-- Tam Ekran Klinik Fotoğraf Lightbox -->
+<div class="lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" aria-hidden="true">
+  <div class="lightbox-bar">
+    <div class="lightbox-title" id="lbTitle">Klinik Fotoğraf</div>
+    <div class="lightbox-actions">
+      <button class="lb-btn" id="lbPrev" type="button" title="Önceki görsel" aria-label="Önceki görsel">‹</button>
+      <button class="lb-btn" id="lbNext" type="button" title="Sonraki görsel" aria-label="Sonraki görsel">›</button>
+      <button class="lb-btn" id="lbZoom" type="button" title="Yakınlaştır / Uzaklaştır">2×</button>
+      <button class="lb-btn lb-close" id="lbClose" type="button" title="Kapat" aria-label="Kapat">✕</button>
+    </div>
+  </div>
+  <div class="lightbox-stage" id="lbStage">
+    <img id="lbImg" alt="" src="" />
+  </div>
+  <div class="lightbox-foot" id="lbFoot"></div>
+</div>
 
 <script>
   const STORAGE_KEY = "pediatrik_spot_rehber_v2";
@@ -688,6 +1055,79 @@
     });
   }
 
+  // Oral süspansiyonlarda >15 mL olan alt konsantrasyonları, daha konsantre ve ≤15 mL bir seçenek varsa sadeleştirir
+  function smartOralChips(mg, forms) {
+    if (!Array.isArray(forms) || !forms.length || !Number.isFinite(mg)) {
+      return { ml: [], highVolNote: "" };
+    }
+    const items = forms.map(f => {
+      const ml = mg / f.mgPerMl;
+      const unit = f.unit || "mL";
+      const precision = ml < 1 ? 2 : 1;
+      const isHigh = unit === "mL" && ml > 15;
+      return { f, ml, unit, precision, isHigh };
+    });
+    const okItems = items.filter(x => !x.isHigh);
+    if (okItems.length > 0) {
+      const highItems = items.filter(x => x.isHigh);
+      const mlChips = okItems.map(x => `${x.f.label}: ${fmtNum(x.ml, x.precision)} ${x.unit}`);
+      const highVolNote = highItems.length
+        ? `Yüksek hacim (>15 mL) gizlendi: ${highItems.map(x => `${x.f.short || x.f.label} (${fmtNum(x.ml, x.precision)} mL)`).join(", ")}`
+        : "";
+      return { ml: mlChips, highVolNote };
+    }
+    // Tüm sıvı formlar >15 mL ise yalnızca en düşük hacimli (en konsantre) formu uyarı ile öne çıkar
+    const sorted = items.slice().sort((a, b) => a.ml - b.ml);
+    const best = sorted[0];
+    const rest = sorted.slice(1);
+    const mlChips = [`${best.f.label}: ${fmtNum(best.ml, best.precision)} ${best.unit} (yüksek hacim!)`];
+    const highVolNote = rest.length
+      ? `Diğer yüksek hacim formlar: ${rest.map(x => `${x.f.short || x.f.label} (${fmtNum(x.ml, x.precision)} mL)`).join(", ")}`
+      : "";
+    return { ml: mlChips, highVolNote };
+  }
+
+  // Pratik tablet / kapsül / bölünmüş doz yardımcıları (Türkiye formlarına uygun)
+  function amoxTabChip(perDose, w) {
+    if (w < 25 && perDose < 850) return [];
+    if (perDose >= 1350) return ["Tablet/kapsül alt. (yutabilende): 1×1 g tb + 1×500 mg kp (1500 mg)"];
+    if (perDose >= 900) return ["Tablet/kapsül alt.: 1×1 g tb (veya 2×500 mg kp)"];
+    if (perDose >= 450 && perDose <= 600) return ["Kapsül/tablet alt.: 1×500 mg kp"];
+    return [];
+  }
+  function amoxClavStdTabChip(perDose, w) {
+    if (w < 25 && perDose < 500) return [];
+    if (perDose >= 800) return ["Tablet alt. (yutabilende): 1×875/125 mg tb (Augmentin BID 1000)"];
+    if (perDose >= 650) return ["Tablet alt. (yutabilende): 500/125 veya 875/125 mg tb (KÜB kontrol)"];
+    if (perDose >= 450) return ["Tablet alt. (yutabilende): 1×500/125 mg tb (Augmentin BID 625)"];
+    return [];
+  }
+  function amoxClavHighTabChip(perDose, w, withLargopen) {
+    if (w < 25 && perDose < 850) return [];
+    if (perDose >= 1100) {
+      return [withLargopen
+        ? "Tablet alt. (≥35–40 kg): Klavulanatlı 875/125 tb + 500 mg amoksisilin (sade Largopen: 1 g + 500 mg)*"
+        : "Tablet alt. (≥35–40 kg): 1×875/125 mg tb + 500 mg amoksisilin (KÜB kontrol)"];
+    }
+    if (perDose >= 800) return ["Tablet alt. (yutabilende): 1×875/125 mg tb (Augmentin BID 1000)"];
+    return [];
+  }
+  function parasetamolTabChip(mg, w) {
+    if (mg < 450 && w < 30) return [];
+    if (mg >= 950) return ["Parol 500 mg tb (2 tb = 1000 mg)"];
+    if (mg >= 900) return ["Parol 500 mg tb (1.5–2 tb; ≥50 kg'da 500–1000 mg KÜB kontrol)"];
+    if (mg >= 750) return ["Parol 500 mg tb (1.5 tb = 750 mg, çentikli)"];
+    if (mg >= 551) return ["Parol 500 mg tb (1–1.5 tb — max 15 mg/kg)"];
+    return ["Parol 500 mg tb (yakl. 1 tb)"];
+  }
+  function ibuprofenTabChip(mg, w) {
+    if (w < 20 && mg < 200) return [];
+    if (mg >= 380) return ["İbuprofen 400 mg tb (1 tb)"];
+    if (mg >= 250) return ["200/5 Forte şurup (hassas) veya 200 mg tb KÜB kontrol"];
+    if (mg >= 190) return ["İbuprofen 200 mg tb (1 tb)"];
+    return [];
+  }
+
   // Ortak yaş kontrol yardımcıları
   const ageIbuprofen = (age) => (age === "lt3m" || age === "3to6m")
     ? { level: "danger", text: "⛔ <6 ay için önerilmez / kaçının! (Parasetamol tercih edilir)" } : null;
@@ -703,6 +1143,75 @@
     ? { level: "warn", text: "⚠️ <2 yaşta güvenlik/doz hekim kararıyla değerlendirilmelidir." } : null;
   const agePeg = (age) => (age === "lt3m" || age === "3to6m")
     ? { level: "warn", text: "⚠️ Genelde ≥6 ay (ürün/KÜB formuna göre ≥2 yaş) kullanılır." } : null;
+  const ageAtarax = (age) => (age === "lt3m" || age === "3to6m")
+    ? { level: "warn", text: "⚠️ <6 ay (ve özellikle yenidoğanda) hidroksizin dikkatle değerlendirilmeli; KÜB/uzman önerisi gerekir." } : null;
+  const ageSetirizin = (age) => (age === "lt3m" || age === "3to6m")
+    ? { level: "warn", text: "⚠️ Setirizin genelde ≥6 ay önerilir; <6 ay hekim değerlendirmesi gerekir." } : null;
+
+  function parasetamolMed(extraNote) {
+    return {
+      name: "Calpol / Parol (Parasetamol PO)",
+      generic: "10–15 mg/kg/doz, 4–6 saatte bir (max 60 mg/kg/gün ve 4000 mg/gün)",
+      calcDose: (w) => {
+        const raw = w * 15;
+        const mg = Math.min(raw, LIMITS.paracetamolDoseMaxMg);
+        const dayMax = Math.min(w * 60, LIMITS.paracetamolDayMaxMg);
+        const smart = smartOralChips(mg, [
+          { label: "250 mg/5 mL (6+)", short: "250/5", mgPerMl: 50 },
+          { label: "120 mg/5 mL", short: "120/5", mgPerMl: 24 }
+        ]);
+        return {
+          badge: `${fmtNum(mg, 0)} mg/doz${raw > LIMITS.paracetamolDoseMaxMg ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
+          ml: smart.ml,
+          tabs: parasetamolTabChip(mg, w),
+          highVolNote: smart.highVolNote
+        };
+      },
+      note: (extraNote || "Tüm yaşlarda güvenli ilk tercih ateş/ağrı kesicidir.") + " ≥30 kg / ≥450 mg dozlarda 500 mg tablet hacmi belirgin azaltır."
+    };
+  }
+  function ibuprofenMed(extraNote) {
+    return {
+      name: "Dolven / Pedifen (İbuprofen PO)",
+      generic: "≥6 ay • 5–10 mg/kg/doz, 6–8 saatte bir (max 400 mg/doz)",
+      calcDose: (w) => {
+        const raw = w * 10;
+        const mg = Math.min(raw, LIMITS.ibuprofenDoseMaxMg);
+        const dayMax = Math.min(w * 40, LIMITS.ibuprofenDayMaxMg);
+        const smart = smartOralChips(mg, [
+          { label: "200 mg/5 mL (Forte)", short: "200/5 Forte", mgPerMl: 40 },
+          { label: "100 mg/5 mL", short: "100/5", mgPerMl: 20 }
+        ]);
+        return {
+          badge: `${fmtNum(mg, 0)} mg/doz${raw > LIMITS.ibuprofenDoseMaxMg ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
+          ml: smart.ml,
+          tabs: ibuprofenTabChip(mg, w),
+          highVolNote: smart.highVolNote
+        };
+      },
+      ageCheck: ageIbuprofen,
+      note: (extraNote || "Dehidratasyon ve suçiçeğinde kaçının!") + " ⚠️ Forte (200/5) şurup 100/5'in 2× katıdır; eski kaşık/ölçek hacmini kullanmayın!"
+    };
+  }
+  function zyrtecMed() {
+    return {
+      name: "Zyrtec (Setirizin — 2. kuşak)",
+      generic: "Şurup 5 mg/5 mL • Damla 10 mg/mL (≈0.5 mg/damla)",
+      calcDose: (w) => {
+        const mg = w < 15 ? 2.5 : 5;
+        return {
+          badge: `${fmtNum(mg, 1)} mg günde 1–2 kez`,
+          ml: [
+            `Şurup (1 mg/mL): ${fmtNum(mg, 1)} mL`,
+            `Damla (0.5 mg/damla): ${fmtNum(mg * 2, 0)} damla`
+          ],
+          tabs: w >= 40 ? ["10 mg film tb (≥12 yaş günde 1 tb alt.)"] : []
+        };
+      },
+      ageCheck: ageSetirizin,
+      note: "Uyku yapmayan 2. kuşak antihistaminik kaşıntıda ilk tercihtir."
+    };
+  }
 
   const DISEASES = [
     {
@@ -710,7 +1219,7 @@
       title: "Akut Otitis Media (AOM)",
       category: "KBB / Enfeksiyon",
       subtitle: "Orta kulak enfeksiyonu • Augmentin / Largopen / Zinnat",
-      keywords: "kulak ağrısı otit aom augmentin largopen klamoks zinnat rocephin seftriakson",
+      keywords: "kulak ağrısı otit aom augmentin largopen klamoks es 600 es600 600/42.9 bid 1000 zinnat rocephin seftriakson",
       ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "<3 ay risk", text: "<3 ay AOM'de sepsis/ciddi bakteriyel enfeksiyon eşliği açısından yakın değerlendirme; <1 ay bebekte seftriakson yerine sefotaksim!" } :
                        age === "3to6m" ? { level: "warn", pill: "Hemen abx", text: "<6 ay AOM'de bekleme yapılmadan antibiyotik başlanmalıdır." } : null,
       warnings: [
@@ -730,21 +1239,25 @@
           generic: "80–90 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 85, maxDayMg: 3000, doses: 2,
           forms: [
-            { label: "400/57 mg/5 mL", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+            { label: "Augmentin ES 600/42.9 mg/5 mL*", short: "ES 600/42.9", mgPerMl: 120 },
+            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
+          tabHint: (perDose, w) => amoxClavHighTabChip(perDose, w, true),
           ageCheck: ageYoungPoAbx,
-          note: "48–72 saatte yanıtsızlıkta Augmentin'e geçilir. mL hesabı amoksisilin bileşeni üzerinden yapılır."
+          note: "48–72 saatte yanıtsızlıkta Augmentin'e geçilir. mL hesabı amoksisilin bileşeni üzerinden yapılır. *ES 600/42.9 (14:1 oran) ≥3 ay yüksek doz (80–90 mg/kg/gün) amoksisilin-klavulanat içindir; ishal riskini azaltır. ≥40 kg'da KÜB'e göre tablet formu değerlendirin."
         },
         {
           name: "Zinnat (Sefuroksim aksetil)",
           generic: "Hafif penisilin alerjisi • 30 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 30, maxDayMg: 1000, doses: 2,
           forms: [
-            { label: "125 mg/5 mL", mgPerMl: 25 },
-            { label: "250 mg/5 mL", mgPerMl: 50 }
+            { label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
+            { label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
           ],
-          ageCheck: ageYoungPoAbx
+          tabHint: (perDose, w) => perDose >= 450 ? ["Zinnat 500 mg tb (1×500 mg)"] : (perDose >= 400 && w >= 25 ? ["Zinnat 500 mg tb (hekim/KÜB kontrol)"] : (perDose >= 225 && w >= 20 ? ["Zinnat 250 mg tb (1×250 mg)"] : [])),
+          ageCheck: ageYoungPoAbx,
+          note: "Büyük çocuklarda 250/5 şurup veya tablet formu hacmi düşürür."
         }
       ],
       ivMeds: [
@@ -787,9 +1300,10 @@
           generic: "50 mg/kg/gün PO, 1–2 dozda (10 gün)",
           mgPerKgDay: 50, maxDayMg: 1000, doses: 1,
           forms: [
-            { label: "400 mg/5 mL", mgPerMl: 80 },
-            { label: "200 mg/5 mL", mgPerMl: 40 }
+            { label: "400 mg/5 mL", short: "400/5", mgPerMl: 80 },
+            { label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }
           ],
+          tabHint: (perDose, w) => amoxTabChip(perDose, w),
           ageCheck: ageYoungPoAbx,
           note: "İlk tercih, 10 gün tamamlanmalıdır. Tek doz yüksek gelirse 2'ye bölünebilir."
         },
@@ -798,9 +1312,10 @@
           generic: "Penisilin alerjisi • 15 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 15, maxDayMg: 500, doses: 2,
           forms: [
-            { label: "125 mg/5 mL", mgPerMl: 25 },
-            { label: "250 mg/5 mL", mgPerMl: 50 }
+            { label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
+            { label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
           ],
+          tabHint: (perDose, w) => perDose >= 225 && w >= 25 ? ["Klacid 250 mg tb (1×250 mg)"] : [],
           ageCheck: ageYoungPoAbx
         }
       ],
@@ -821,7 +1336,7 @@
       title: "Akut Bakteriyel Rinosinüzit",
       category: "KBB / Enfeksiyon",
       subtitle: ">10 gün akıntı/öksürük veya çift hasta • Augmentin / Zinnat",
-      keywords: "sinüzit rinosinüzit burun akıntısı baş ağrısı öksürük geniz akıntısı augmentin klamoks largopen zinnat rocephin orbital selülit",
+      keywords: "sinüzit rinosinüzit burun akıntısı baş ağrısı öksürük geniz akıntısı augmentin klamoks es 600 es600 600/42.9 bid 1000 largopen zinnat rocephin orbital selülit",
       ageAlert: (age) => (age === "lt3m" || age === "3to6m" || age === "6to24m")
         ? { level: "warn", pill: "<2 yaş dikkat", text: "<2 yaşta paranazal sinüs gelişimi sınırlıdır; tek taraflı kötü kokulu akıntıda yabancı cisim ve diğer enfeksiyonları dışlayın." }
         : null,
@@ -841,31 +1356,35 @@
           generic: "45 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 45, maxDayMg: 1750, doses: 2,
           forms: [
-            { label: "400/57 mg/5 mL", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
+          tabHint: (perDose, w) => amoxClavStdTabChip(perDose, w),
           ageCheck: ageYoungPoAbx,
-          note: "Komplike olmayan hafif-orta olguda ilk tercih. Genelde 10–14 gün (veya semptomlar geçtikten +7 gün)."
+          note: "Komplike olmayan hafif-orta olguda ilk tercih (7:1 oran — standart dozda ES 600 kullanılmaz, klavulanat düşük kalır). Genelde 10–14 gün."
         },
         {
           name: "Augmentin (Yüksek Doz — Direnç Riski)",
           generic: "80–90 mg/kg/gün PO, 2 dozda (<2 yaş, kreş, son 1–3 ay abx, ağır klinik)",
           mgPerKgDay: 85, maxDayMg: 3000, doses: 2,
           forms: [
-            { label: "400/57 mg/5 mL", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+            { label: "Augmentin ES 600/42.9 mg/5 mL*", short: "ES 600/42.9", mgPerMl: 120 },
+            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
+          tabHint: (perDose, w) => amoxClavHighTabChip(perDose, w, false),
           ageCheck: ageYoungPoAbx,
-          note: "Dirence yatkın grupta ve ağır başlangıçta yüksek doz seçilir."
+          note: "*ES 600/42.9 (14:1 oran) yüksek dozda 30+ kg için hacmi belirgin düşürür ve ishal riskini azaltır (≥3 ay; ≥40 kg'da KÜB'e göre tablet formu değerlendirin)."
         },
         {
           name: "Zinnat (Sefuroksim aksetil)",
           generic: "Hafif penisilin alerjisi • 30 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 30, maxDayMg: 1000, doses: 2,
           forms: [
-            { label: "125 mg/5 mL", mgPerMl: 25 },
-            { label: "250 mg/5 mL", mgPerMl: 50 }
+            { label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
+            { label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
           ],
+          tabHint: (perDose, w) => perDose >= 450 ? ["Zinnat 500 mg tb (1×500 mg)"] : (perDose >= 400 && w >= 25 ? ["Zinnat 500 mg tb (hekim/KÜB kontrol)"] : (perDose >= 225 && w >= 20 ? ["Zinnat 250 mg tb (1×250 mg)"] : [])),
           ageCheck: ageYoungPoAbx
         }
       ],
@@ -1065,14 +1584,17 @@
         {
           name: "Oksijen Desteği / HFNC",
           calcDose: (w) => {
-            const flow = w * 1.5;
-            const flowHigh = w * 2;
+            const rawLo = w * 1.5;
+            const rawHi = w * 2;
+            const lo = Math.min(rawLo, 60);
+            const hi = Math.min(rawHi, 60);
+            const capped = rawHi > 60 ? " (cihaz tavanı 60)" : "";
             return {
-              badge: "Hedef SpO₂ ≥92% • HFNC ~" + fmtNum(flow, 1) + "–" + fmtNum(flowHigh, 1) + " L/dk",
+              badge: `Hedef SpO₂ ≥92% • HFNC ~${fmtNum(lo, 1)}–${fmtNum(hi, 1)} L/dk${capped}`,
               ml: []
             };
           },
-          note: "Standart O₂'ye yanıtsız orta–ağır distreste HFNC (tipik 1.5–2 L/kg/dk, tavan cihaz/kurum protokolüne göre) değerlendirilir."
+          note: "Standart O₂'ye yanıtsız orta–ağır distreste HFNC (tipik sütçocuğunda 1.5–2 L/kg/dk; yüksek kiloda cihaz/kurum protokol tavanı 40–60 L/dk ile sınırlandırılır)."
         },
         {
           name: "%0.9 NaCl IV Bolus (Dehidratasyon/Şokta)",
@@ -1103,7 +1625,7 @@
       title: "Toplum Kökenli Pnömoni",
       category: "Solunum",
       subtitle: "Ateş, takipne • Largopen / Zitromax / Ampisilin / Rocephin",
-      keywords: "pnömoni zatürre öksürük ateş largopen augmentin klacid zitromax rocephin ampisilin seftriakson",
+      keywords: "pnömoni zatürre öksürük ateş largopen amoksisilin zitromax azitromisin rocephin ampisilin seftriakson",
       ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "Yatış gerekir", text: "<3 ay pnömoni şüphesinde yatış + sepsis çalışması + IV tedavi! <1 ay yenidoğanda Seftriakson yerine Sefotaksim!" } :
                        age === "3to6m" ? { level: "warn", pill: "Düşük eşik", text: "3–6 ay pnömonide yatış eşiği düşüktür; yakın takip/yatış değerlendirin." } : null,
       warnings: [
@@ -1123,10 +1645,13 @@
           generic: "<5 yaş tipik etken • 80–90 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 85, maxDayMg: 3000, doses: 2,
           forms: [
-            { label: "400 mg/5 mL", mgPerMl: 80 },
-            { label: "200 mg/5 mL", mgPerMl: 40 }
+            { label: "400 mg/5 mL", short: "400/5", mgPerMl: 80 },
+            { label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }
           ],
-          ageCheck: ageYoungPoAbx
+          altHint: (perDose, totalDay) => perDose > 1200 ? [`3 doza böl: ${fmtNum(totalDay / 3, 0)} mg × 3 → 400/5: ${fmtNum((totalDay / 3) / 80, 1)} mL × 3`] : [],
+          tabHint: (perDose, w) => amoxTabChip(perDose, w),
+          ageCheck: ageYoungPoAbx,
+          note: "Sade amoksisilinde ES 600 kullanılmaz (klavulanat içerir). >15 mL hacimde 3 doza bölme (400/5) veya 500/1000 mg tablet-kapsül tercih edilir."
         },
         {
           name: "Zitromax (Azitromisin — ≥5 yaş atipik)",
@@ -1139,7 +1664,8 @@
               ml: [
                 `200 mg/5 mL → 1. gün: ${fmtNum(d1/40, 1)} mL`,
                 `2–5. gün: ${fmtNum(d2/40, 1)} mL`
-              ]
+              ],
+              tabs: d1 >= 450 && w >= 40 ? ["500 mg tb alt. (1. gün 1 tb • 2–5. gün 250 mg)"] : []
             };
           },
           ageCheck: ageYoungPoAbx,
@@ -1193,12 +1719,21 @@
       primaryMeds: [
         {
           name: "ORS (Oral Rehidratasyon Sıvısı)",
-          generic: "Hafif–orta dehidratasyon",
-          calcDose: (w) => ({
-            badge: `${fmtNum(w * 50, 0)}–${fmtNum(w * 100, 0)} mL (4 saatte)`,
-            ml: [`Her sulu dışkı sonrası +${fmtNum(w * 10, 0)} mL ekle`]
-          }),
-          note: "Küçük yudumlarla / kaşıkla yavaş yavaş verilir."
+          generic: "Hafif–orta dehidratasyon (4 saatte 50–100 mL/kg)",
+          calcDose: (w) => {
+            const rawLo = w * 50;
+            const rawHi = w * 100;
+            const lo = Math.min(rawLo, 2000);
+            const hi = Math.min(rawHi, 4000);
+            const extra = Math.min(w * 10, 240);
+            const capped = rawHi > 4000 ? " (tavan)" : "";
+            const exCap = (w * 10) > 240 ? " (tavan)" : "";
+            return {
+              badge: `${fmtNum(lo, 0)}–${fmtNum(hi, 0)} mL (4 saatte)${capped}`,
+              ml: [`Her sulu dışkı sonrası +${fmtNum(extra, 0)} mL ekle${exCap}`]
+            };
+          },
+          note: "Küçük yudumlarla / kaşıkla yavaş yavaş verilir. Yüksek kiloda tipik 4 saatlik üst sınır 2000–4000 mL ve dışkı başı kayıp telafisi max 240 mL/dışkı."
         },
         {
           name: "Zofran (Ondansetron PO)",
@@ -1278,19 +1813,23 @@
           name: "Supraks (Sefiksim)",
           generic: "8 mg/kg/gün PO, 1–2 dozda",
           mgPerKgDay: 8, maxDayMg: 400, doses: 1,
-          forms: [{ label: "100 mg/5 mL", mgPerMl: 20 }],
+          forms: [{ label: "100 mg/5 mL", short: "100/5", mgPerMl: 20 }],
+          altHint: (perDose) => perDose > 300 ? [`2 doza böl: 2×${fmtNum(perDose / 40, 1)} mL (100/5)`] : [],
+          tabHint: (perDose) => perDose >= 350 ? ["Supraks 400 mg tb alt. (1 tb/gün)"] : [],
           ageCheck: ageYoungPoAbx,
-          note: "Ateşli İYE'de 7–14 gün."
+          note: "Ateşli İYE'de 7–14 gün. Yüksek hacimde (>15 mL) günlük dozu 2'ye bölebilir veya ≥45–50 kg'da 400 mg tablet düşünebilirsiniz."
         },
         {
           name: "Augmentin (Amoksisilin-Klavulanat)",
           generic: "40–50 mg/kg/gün PO, 2–3 dozda",
           mgPerKgDay: 45, maxDayMg: 1500, doses: 2,
           forms: [
-            { label: "400/57 mg/5 mL", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
-          ageCheck: ageYoungPoAbx
+          tabHint: (perDose, w) => amoxClavStdTabChip(perDose, w),
+          ageCheck: ageYoungPoAbx,
+          note: "Standart doz (7:1 oran); ES 600 kullanılmaz."
         }
       ],
       ivMeds: [
@@ -1338,7 +1877,7 @@
               ml: [`1 mg/mL ampul: ${fmtNum(mg, 2)} mL IM`]
             };
           },
-          note: "5–15 dk arayla tekrarlanabilir. Bazı kılavuzlar <30 kg çocukta 0.3 mg tavan önerir. Türkiye'de 0.25 ve 0.5 mg/mL ampuller de vardır — mutlaka etiket kontrolü!"
+          note: "5–15 dk arayla tekrarlanabilir. 30 kg ve üzeri çocuklarda bazı kılavuzlar 0.3 mg, bazıları 0.5 mg tavan önerir (kurum protokolüne bakın). Türkiye'de 0.25 ve 0.5 mg/mL ampuller de vardır — mutlaka etiket kontrolü!"
         }
       ],
       ivMeds: [
@@ -1392,24 +1931,8 @@
           calcDose: () => ({ badge: "O₂ + Parmak ucu KŞ + Süre tut", ml: [] }),
           note: "Ağız içine cisim sokulmaz, çene zorlanmaz. Hipoglisemi dışlanır."
         },
-        {
-          name: "Ateş Düşürücü (Konfor Amaçlı)",
-          generic: "Calpol 15 mg/kg (max 1000 mg) • Dolven 10 mg/kg (≥6 ay, max 400 mg)",
-          calcDose: (w) => {
-            const p = Math.min(w * 15, LIMITS.paracetamolDoseMaxMg);
-            const i = Math.min(w * 10, LIMITS.ibuprofenDoseMaxMg);
-            return {
-              badge: `Parasetamol ${fmtNum(p, 0)} mg • İbuprofen ${fmtNum(i, 0)} mg`,
-              ml: [
-                `Calpol 120/5: ${fmtNum(p/24, 1)} mL`,
-                `Calpol 250/5 (6+ yaş): ${fmtNum(p/50, 1)} mL`,
-                `Dolven 100/5: ${fmtNum(i/20, 1)} mL`
-              ]
-            };
-          },
-          ageCheck: ageIbuprofen,
-          note: "ÖNEMLİ: Ateş düşürücüler febril konvülsiyon tekrarını ÖNLEMEZ; yalnızca konfor amaçlıdır."
-        }
+        parasetamolMed("ÖNEMLİ: Ateş düşürücüler febril konvülsiyon tekrarını ÖNLEMEZ; yalnızca konfor amaçlıdır."),
+        ibuprofenMed("Konfor amaçlıdır; nöbet tekrarını önlemez. Dehidratasyon ve suçiçeğinde kaçının!")
       ],
       ivMeds: [
         {
@@ -1503,38 +2026,8 @@
         "Biyokimya / Lab: WBC <5000 veya >15000/mm³, CRP >20–40 mg/L, Prokalsitonin >0.5 ng/mL, kan gazında asidoz/laktat yüksekliği."
       ],
       primaryMeds: [
-        {
-          name: "Calpol / Parol (Parasetamol PO)",
-          generic: "10–15 mg/kg/doz, 4–6 saatte bir (max 60 mg/kg/gün ve 4000 mg/gün)",
-          calcDose: (w) => {
-            const raw = w * 15;
-            const mg = Math.min(raw, LIMITS.paracetamolDoseMaxMg);
-            const dayMax = Math.min(w * 60, LIMITS.paracetamolDayMaxMg);
-            return {
-              badge: `${fmtNum(mg, 0)} mg/doz${raw > LIMITS.paracetamolDoseMaxMg ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
-              ml: [
-                `120 mg/5 mL: ${fmtNum(mg/24, 1)} mL`,
-                `250 mg/5 mL (6+): ${fmtNum(mg/50, 1)} mL`
-              ]
-            };
-          },
-          note: "Tüm yaşlarda güvenli ilk tercih. Tek doz tavanı 1000 mg, günlük tavan 4000 mg."
-        },
-        {
-          name: "Dolven / Pedifen (İbuprofen PO)",
-          generic: "≥6 ay • 5–10 mg/kg/doz, 6–8 saatte bir",
-          calcDose: (w) => {
-            const raw = w * 10;
-            const mg = Math.min(raw, LIMITS.ibuprofenDoseMaxMg);
-            const dayMax = Math.min(w * 40, LIMITS.ibuprofenDayMaxMg);
-            return {
-              badge: `${fmtNum(mg, 0)} mg/doz${raw > LIMITS.ibuprofenDoseMaxMg ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
-              ml: [`100 mg/5 mL: ${fmtNum(mg/20, 1)} mL`]
-            };
-          },
-          ageCheck: ageIbuprofen,
-          note: "Dehidratasyon ve suçiçeğinde kaçının! Pediatrik ateş/ağrı tek doz tavan 400 mg (ağır/adolesan ağrıda hekim kararıyla 600 mg)."
-        }
+        parasetamolMed("Tüm yaşlarda güvenli ilk tercih. Tek doz tavanı 1000 mg, günlük tavan 4000 mg."),
+        ibuprofenMed("Dehidratasyon ve suçiçeğinde kaçının! Pediatrik ateş/ağrı tek doz tavan 400 mg (ağır/adolesan ağrıda hekim kararıyla 600 mg).")
       ],
       ivMeds: [
         {
@@ -1549,7 +2042,7 @@
               ml: [`10 mg/mL flakon: ${fmtNum(mg/10, 1)} mL`]
             };
           },
-          note: "15 dk IV infüzyon. ≤10 kg: 7.5 mg/kg/doz (max 30 mg/kg/gün)! >10–50 kg: 15 mg/kg/doz (günlük tavan kilo bandına göre güncel KÜB/kurum protokolüyle doğrulanmalıdır; burada max 3000 mg/gün). ≥50 kg: 1000 mg/doz (max 4000 mg/gün)."
+          note: "15 dk IV infüzyon. ≤10 kg: 7.5 mg/kg/doz (max 30 mg/kg/gün)! >10–49.9 kg: 15 mg/kg/doz (max 60 mg/kg/gün, tavan 3000 mg/gün). ≥50 kg: 15 mg/kg/doz (tek doz max 1000 mg, gün max 4000 mg). Güncel KÜB/kurum protokolüyle teyit edin."
         }
       ],
       algo: "Ateşin derecesinden çok çocuğun genel durumu önemlidir. <3 ay ateşte asla sadece düşürücü verip eve gönderme."
@@ -1557,6 +2050,16 @@
     {
       id: "impetigo",
       title: "İmpetigo / Yüzeyel Cilt Enf.",
+      clinicalImages: [
+        {
+          slotKey: "impetigo_main",
+          label: "İmpetigo (bal rengi kabuklu lezyon)",
+          wikiTitle: "Impetigo",
+          commonsQuery: "impetigo child crust lesions",
+          searchLabel: "impetigo",
+          sensitive: false
+        }
+      ],
       category: "Dermatoloji",
       subtitle: "Bal rengi kabuk • Bactroban / Augmentin",
       keywords: "impetigo cilt yara bactroban fucidin augmentin sefazolin",
@@ -1581,10 +2084,12 @@
           generic: "40–50 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 45, maxDayMg: 1500, doses: 2,
           forms: [
-            { label: "400/57 mg/5 mL", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", mgPerMl: 40 }
+            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
-          ageCheck: ageYoungPoAbx
+          tabHint: (perDose, w) => amoxClavStdTabChip(perDose, w),
+          ageCheck: ageYoungPoAbx,
+          note: "Standart doz (7:1 oran); ES 600 kullanılmaz."
         }
       ],
       ivMeds: [
@@ -1603,6 +2108,16 @@
     {
       id: "pisik",
       title: "Pişik (Diaper Dermatit)",
+      clinicalImages: [
+        {
+          slotKey: "pisik_main",
+          label: "Pişik / bez dermatiti görünümü",
+          wikiTitle: "Irritant diaper dermatitis",
+          commonsQuery: "diaper rash dermatitis",
+          searchLabel: "irritant diaper dermatitis",
+          sensitive: true
+        }
+      ],
       category: "Dermatoloji",
       subtitle: "Bez bölgesi kızarıklık • Desitin / Bepanthol / Trosyd",
       keywords: "pişik diaper bez kızarıklık desitin bepanthol hametan trosyd mikostatin",
@@ -1661,7 +2176,7 @@
               ml: []
             };
           },
-          note: "Dışkı kıvamına göre titre edilir. İdame tedavisi en az 2 ay sürdürülmelidir."
+          note: "Dışkı kıvamına göre titre edilir. >30 mL/gün ise 2 doza bölün (veya büyük çocukta PEG 3350 saşe tercih edin). İdame tedavisi en az 2 ay sürdürülmelidir."
         },
         {
           name: "PEG 3350 (Makrogol)",
@@ -1715,6 +2230,16 @@
     {
       id: "urtiker",
       title: "Akut Ürtiker (Kurdeşen)",
+      clinicalImages: [
+        {
+          slotKey: "urtiker_main",
+          label: "Ürtiker (kurdeşen) plakları",
+          wikiTitle: "Hives",
+          commonsQuery: "urticaria hives wheals skin",
+          searchLabel: "urticaria hives",
+          sensitive: false
+        }
+      ],
       category: "Acil / Alerji",
       subtitle: "Kaşıntılı kabarıklık • Zyrtec / Aerius / Avil IV",
       keywords: "ürtiker urtiker kurdeşen alerji kaşıntı zyrtec setirizin aerius desloratadin avil prednol",
@@ -1739,10 +2264,11 @@
               ml: [
                 `Şurup (1 mg/mL): ${fmtNum(mg, 1)} mL`,
                 `Damla (0.5 mg/damla): ${fmtNum(mg * 2, 0)} damla`
-              ]
+              ],
+              tabs: w >= 40 ? ["10 mg film tb (≥12 yaş günde 1 tb alt.)"] : []
             };
           },
-          ageCheck: (age) => (age === "lt3m" || age === "3to6m") ? { level: "warn", text: "⚠️ Setirizin genelde ≥6 ay önerilir; <6 ay hekim değerlendirmesi gerekir." } : null,
+          ageCheck: ageSetirizin,
           note: "Uyku yapmayan 2. kuşak antihistaminik ilk tercihtir."
         },
         {
@@ -1752,7 +2278,8 @@
             const mg = w < 10 ? 1 : (w < 20 ? 1.25 : (w < 40 ? 2.5 : 5));
             return {
               badge: `${fmtNum(mg, mg === 1.25 ? 2 : 1)} mg günde 1 kez*`,
-              ml: [`Şurup (0.5 mg/mL): ${fmtNum(mg / 0.5, 1)} mL`]
+              ml: [`Şurup (0.5 mg/mL): ${fmtNum(mg / 0.5, 1)} mL`],
+              tabs: w >= 40 ? ["Aerius 5 mg film tb (≥12 yaş günde 1 tb)"] : []
             };
           },
           ageCheck: (age) => age === "lt3m" || age === "3to6m"
@@ -1805,13 +2332,21 @@
           calcDose: (w) => {
             const raw = w * 11;
             const mg = Math.min(raw, 1000);
+            const smart = smartOralChips(mg, [{ label: "250 mg/5 mL (50 mg/mL)", short: "250/5", mgPerMl: 50 }]);
+            const tabs = mg >= 450 ? Math.min(4, Math.floor((mg + 50) / 250)) : 0;
+            const tabDiff = Math.abs(tabs * 250 - mg);
+            const tabTxt = tabs >= 2 && w >= 40
+              ? [`Kontil 250 mg çiğneme tb: ${tabs} tb (${tabs * 250} mg${tabDiff > 100 ? "; hassas doz şurupla" : ""})`]
+              : [];
             return {
               badge: `${fmtNum(mg, 0)} mg tek doz${raw > 1000 ? " (tavan)" : ""}`,
-              ml: mgToMlChips(mg, [{ label: "250 mg/5 mL (50 mg/mL)", mgPerMl: 50 }])
+              ml: smart.ml,
+              tabs: tabTxt,
+              highVolNote: smart.highVolNote
             };
           },
           ageCheck: agePyrantel,
-          note: "14 gün sonra 2. doz tekrarlanır!"
+          note: "14 gün sonra 2. doz tekrarlanır! Büyük çocuklarda (>15 mL) çiğneme tableti daha pratiktir."
         },
         {
           name: "Andazol (Albendazol)",
@@ -1858,6 +2393,512 @@
       ],
       ivMeds: [],
       algo: "Kırmızı bayrakları dışla → Aileyi bilgilendir (3–4. ayda kendiliğinden geçer) → Sakinleştirme teknikleri (kundağa alma, beyaz gürültü, karın masajı)."
+    },
+    {
+      id: "besinci",
+      title: "5. Hastalık (Eritema İnfeksiyozum)",
+      clinicalImages: [
+        {
+          slotKey: "besinci_main",
+          label: "5. Hastalık (tokatlanmış yanak / dantel döküntü)",
+          wikiTitle: "Erythema infectiosum",
+          commonsQuery: "erythema infectiosum fifth disease slapped cheek rash",
+          searchLabel: "erythema infectiosum",
+          sensitive: false
+        }
+      ],
+      category: "Döküntü / Bulaşıcı",
+      subtitle: "Parvovirüs B19 • Tokatlanmış yanak + dantel döküntü",
+      keywords: "5. hastalık beşinci besinci eritema infeksiyozum parvovirüs parvo b19 tokatlanmış yanak dantel döküntü aplastik kriz",
+      rashTip: "Viral prodrom sonrası parlak kırmızı yanaklar ('tokatlanmış yanak', ağız çevresi soluk) ve gövde/ekstremitelerde ağsı-dantel tarzı (retiküler) makülopapüler döküntü. Sıcak banyo, egzersiz veya güneşle geçici olarak yeniden belirginleşebilir.",
+      ageAlert: (age) => age === "lt3m" ? { level: "warn", pill: "<3 ay dikkat", text: "<3 ay ateşli bebekte öncelikle ciddi bakteriyel enfeksiyon/sepsis dışlanmalıdır." } : null,
+      warnings: [
+        "Kronik hemolitik anemi (orak hücreli anemi, herediter sferositoz, talasemi) → GEÇİCİ APLASTİK KRİZ riski (solukluk, taşikardi, halsizlik)!",
+        "İmmün yetmezlik veya ağır anemi varlığında kronik enfeksiyon",
+        "GEBE TEMASI: Özellikle ilk 20 haftada fetal anemi / hidrops fetalis riski → gebe yakınlarını kadın-doğum uzmanına yönlendir!",
+        "Eklem ağrısı/şişliği (artralji/artrit — özellikle büyük çocuk/ergenlerde)"
+      ],
+      isolation: [
+        "Sağlıklı çocuklarda döküntü belirdiğinde bulaştırıcılık BÜYÜK ÖLÇÜDE BİTMİŞTİR; genellikle okul/kreş izolasyonu gerekmez.",
+        "Aplastik krizli veya immün yetmezlikli yatan hastalar uzun süre bulaştırıcıdır → damlacık + standart izolasyon uygulanır.",
+        "Ailede gebe veya hemolitik anemili kişi varsa temas bilgilendirmesi yapılmalıdır."
+      ],
+      hospitalCriteria: [
+        "Geçici aplastik kriz (ani Hb düşüşü, retikülositopeni, taşikardi, kalp yetmezliği/hipoperfüzyon bulgusu) → transfüzyon ve izlem.",
+        "İmmün yetmezlikli çocukta dirençli anemi, miyokardit şüphesi veya oral alamama/toksik görünüm."
+      ],
+      primaryMeds: [
+        parasetamolMed("Ateş/eklem ağrısı kontrolü için ilk tercih."),
+        ibuprofenMed("≥6 ay eklem ağrısı/ateşte kullanılabilir; dehidratasyonda kaçının."),
+        zyrtecMed()
+      ],
+      ivMeds: [],
+      algo: "Klinik tanı → Risk grubu (hemolitik anemi, immün yetmezlik, gebe teması) sorgula → Sağlıklı çocukta destek tedavisi (ateş/kaşıntı). Antibiyotik verilmez."
+    },
+    {
+      id: "altinci",
+      title: "6. Hastalık (Roseola İnfantum)",
+      clinicalImages: [
+        {
+          slotKey: "altinci_main",
+          label: "6. Hastalık (roseola gövde döküntüsü)",
+          wikiTitle: "Roseola",
+          commonsQuery: "roseola infantum exanthema subitum rash",
+          searchLabel: "roseola infantum",
+          sensitive: false
+        }
+      ],
+      category: "Döküntü / Bulaşıcı",
+      subtitle: "HHV-6 / HHV-7 • 3–5 gün yüksek ateş → ateş düşünce döküntü",
+      keywords: "6. hastalık altıncı altinci roseola ekzantem subitum hhv6 hhv7 yüksek ateş döküntü febril konvülsiyon",
+      rashTip: "Tipik 3–5 gün süren ani yüksek ateş (39–40°C) → ateşin hızla düşmesini takiben (krizis) gövdeden/boyundan başlayıp ekstremitelere yayılan, basmakla solan gül-pembe makülopapüler döküntü. Ateş döneminde bebek genellikle görece canlıdır.",
+      ageAlert: (age) => age === "6to24m" ? { level: "info", pill: "Tipik aralık", text: "6 ay – 2 yaş en sık görülen dönemdir. Yüksek ateş nedeniyle febril konvülsiyon riski açısından aileyi bilgilendirin." } :
+                       (age === "gt6y") ? { level: "info", pill: "Yaş dışı?", text: "6. hastalık tipik olarak <2–3 yaş hastalığıdır. >6 yaşta diğer viral/bakteriyel döküntüleri değerlendirin." } :
+                       (age === "lt3m") ? { level: "danger", pill: "<3 ay risk", text: "<3 ay yüksek ateşte 6. hastalık tanısı koyup eve gönderme; acil sepsis dışlama gerekir!" } : null,
+      warnings: [
+        "Yüksek ateş sırasında FEBRİL KONVÜLSİYON (FK) sık tetiklenebilir!",
+        "Ense sertliği, bombe fontanel, peteşi/purpura, toksik görünüm veya uzamış letarji (menenjit/sepsis dışla!)",
+        "İdrar yolu enfeksiyonu (İYE) özellikle odak dışı yüksek ateşli bebekte dışlanmalıdır",
+        "Ateş döneminde döküntü çıkmadan başlanan amoksisilin/ampisilin, çıkan döküntünün yanlışlıkla 'ilaç alerjisi' sanılmasına yol açabilir"
+      ],
+      isolation: [
+        "Ateş düşürücü almadan en az 24 saat ateşsiz kalan ve genel durumu iyi olan çocuk kreş/bakıma dönebilir.",
+        "Özel bir hava yolu izolasyonu gerekmez; standart el hijyeni yeterlidir."
+      ],
+      hospitalCriteria: [
+        "Komplike FK (fokal, >15 dk, 24 sa içinde tekrar), menenjit şüphesi veya toksik görünüm.",
+        "Oral alamama, ağır dehidratasyon veya <3 ay yüksek ateş."
+      ],
+      primaryMeds: [
+        parasetamolMed("Ateş kontrolü ve konfor için. Nöbet tekrarını önlemez."),
+        ibuprofenMed("≥6 ay alternatif ateş düşürücü; dehidratasyonda kaçının.")
+      ],
+      ivMeds: [],
+      algo: "Ateşli dönemde odağı değerlendir (gerekirse TİT/İYE dışla) → Semptomatik ateş düşürücü + bol sıvı → Ateş düşünce çıkan döküntüde aileyi rahatlat (1–3 günde kendiliğinden solar). Antibiyotik verme!"
+    },
+    {
+      id: "kabakulak",
+      title: "Kabakulak (Parotit / Mumps)",
+      clinicalImages: [
+        {
+          slotKey: "kabakulak_main",
+          label: "Parotis şişliği (döküntü yapmaz)",
+          wikiTitle: "Mumps",
+          commonsQuery: "mumps parotitis swelling child",
+          searchLabel: "mumps parotitis",
+          sensitive: false
+        }
+      ],
+      category: "Döküntü / Bulaşıcı",
+      subtitle: "Parotis şişliği • Destek / Ağrı kontrolü / 5 gün izolasyon",
+      keywords: "kabakulak mumps parotit parotis şişliği yanak şişmesi orşit menenjit pankreatit",
+      rashTip: "Döküntü yapmaz; ateş ve halsizlik sonrası tek veya çift taraflı ağrılı parotis bezi şişliği (çene köşesi silinir, kulak memesi yukarı-dışa itilir). Çiğneme ve ekşi gıdalarla ağrı artar; Stensen kanal ağzında kızarıklık görülebilir.",
+      ageAlert: (age) => age === "lt3m" ? { level: "warn", pill: "<3 ay dikkat", text: "<3 ay bebekte kabakulak çok nadirdir; öncelikle bakteriyel/süpüratif parotit ve sepsisi dışlayın." } : null,
+      warnings: [
+        "Ergenlik sonrası erkeklerde skrotal ağrı/şişlik → ORŞİT riski!",
+        "Şiddetli baş ağrısı, kusma, ense sertliği veya bilinç değişikliği → ASEPTİK MENENJİT / ENSEFALİT",
+        "Şiddetli epigastrik/üst karın ağrısı ve tekrarlayan kusma → PANKREATİT",
+        "Tek taraflı ani işitme kaybı veya Stensen kanalından pürülan akıntı (bakteriyel parotit şüphesi)"
+      ],
+      isolation: [
+        "DAMLACIK İZOLASYONU: Parotis şişliği başlangıcından itibaren 5 GÜN boyunca izolasyon ve okul/kreşten uzaklaştırma.",
+        "Bildirimi zorunlu bulaşıcı hastalık kapsamındadır; kurum / İl Sağlık sürveyans kurallarına göre bildirilir.",
+        "Aşı kayıtları (KKK) temaslılar için kontrol edilmelidir."
+      ],
+      hospitalCriteria: [
+        "Aseptik menenjit/ensefalit bulguları, ağır pankreatit (lipaz artışı + oral intolerans) veya şiddetli/komplike orşit.",
+        "Ağrı nedeniyle yutamama / oral alamama ve dehidratasyon (kan gazı/elektrolit bozukluğu). Not: Serum amilazı parotite bağlı da yükselebilir; pankreatit için lipaz daha özgüldür."
+      ],
+      primaryMeds: [
+        parasetamolMed("Parotis ağrısı ve ateş kontrolü için."),
+        ibuprofenMed("≥6 ay analjezik/antienflamatuvar etkiyle ağrıyı rahatlatır; dehidratasyonda kaçının.")
+      ],
+      ivMeds: [
+        {
+          name: "%0.9 NaCl IV Bolus (Oral alamama / Pankreatit)",
+          calcDose: (w) => {
+            const b = calcBolus(w);
+            return { badge: `${fmtNum(b.val, 0)} mL IV${b.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "20 mL/kg (tavan 1000 mL). Dehidratasyon / şok bulgusu varsa."
+        },
+        {
+          name: "Holliday-Segar Günlük İdame Sıvı",
+          calcDose: (w) => {
+            const h = calcHolliday(w);
+            return { badge: `${fmtNum(h.val, 0)} mL/gün (${fmtNum(h.val/24, 1)} mL/saat)${h.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "Yutma güçlüğü/pankreatit nedeniyle oral alamayan hastada."
+        }
+      ],
+      algo: "Klinik tanı → Komplikasyon (orşit, menenjit, pankreatit) tara → Ağrı/ateş kontrolü + soğuk/ılık kompres + yumuşak ve asitsiz diyet + 5 gün izolasyon ve bildirim. Antibiyotik verilmez."
+    },
+    {
+      id: "sucicegi",
+      title: "Suçiçeği (Varisella — VZV)",
+      clinicalImages: [
+        {
+          slotKey: "sucicegi_main",
+          label: "Suçiçeği (polimorfik veziküler döküntü)",
+          wikiTitle: "Chickenpox",
+          commonsQuery: "chickenpox varicella rash vesicles child",
+          searchLabel: "chickenpox varicella rash",
+          sensitive: false
+        }
+      ],
+      category: "Döküntü / Bulaşıcı",
+      subtitle: "Polimorfik vezikül • Parasetamol + Asiklovir (riskli) • İbuprofen/Aspirin YOK!",
+      keywords: "suçiçeği su çiçeği sucicegi varisella vzv vezikül kabuk kaşıntı asiklovir zovirax asivir atarax kalamin reye",
+      rashTip: "Aynı anda farklı evrelerde lezyonlar (polimorfizm): makül, papül, 'gül yaprağı üzerinde çiğ damlası' vezikül, püstül ve kabuklanma. Saçlı deri ve ağız/genital mukoza tutulumu sıktır; yoğun kaşıntılıdır.",
+      ageAlert: (age) => age === "lt3m" ? { level: "danger", pill: "Yüksek risk!", text: "<3 ay (özellikle yenidoğan) suçiçeğinde ağır sistemik hastalık riski yüksektir → acil yatış ve IV asiklovir değerlendirmesi!" } : null,
+      warnings: [
+        "⛔ ASPİRİN KONTRENDİKE! (Reye sendromu riski!)",
+        "⛔ İBUFROFEN (Dolven/Pedifen) KAÇINILIR! (İnvaziv A grubu streptokok / nekrotizan fasiit riski artışı → ateş düşürücü olarak YALNIZCA Parasetamol!)",
+        "Sekonder bakteriyel selülit: hızla yayılan kızarıklık, ısı artışı, orantısız şiddetli ağrı veya tekrar yükselen ateş",
+        "Nörolojik: yürümede dengesizlik/ataksi (serebellit), baş ağrısı, kusma, letarji/nöbet (ensefalit)",
+        "Solunum: takipne, öksürük, dispne, SpO₂ <92% (varisella pnömonisi)"
+      ],
+      isolation: [
+        "HAVA YOLU + TEMAS İZOLASYONU (hastanede negatif basınçlı oda; triyajda hemen ayır!).",
+        "TÜM lezyonlar tamamen kabuklanana (krutlanana) kadar (genelde döküntüden sonra 5–7 gün) okul/kreşten uzaklaştırılır.",
+        "Gebe, yenidoğan ve immün yetmezlikli temaslarında acil temas sonrası profilaksi (VZIG/aşı/asiklovir) değerlendirilir."
+      ],
+      hospitalCriteria: [
+        "Pnömoni, ensefalit/serebellar ataksi, ağır yaygın tutulum, yenidoğan veya immün yetmezlik.",
+        "Sekonder bakteriyel selülit / nekrotizan fasiit şüphesi, sepsis veya oral alamama/dehidratasyon.",
+        "Biyokimya / Lab: Yüksek CRP/lökositoz, laktat artışı, karaciğer enzim yüksekliği (Reye/hepatit) veya hipoksemi."
+      ],
+      primaryMeds: [
+        parasetamolMed("Suçiçeğinde TEK güvenli ateş düşürücüdür! ASPİRİN ve İBUFROFEN verilmez."),
+        zyrtecMed(),
+        {
+          name: "Atarax Şurup (Hidroksizin — Şiddetli Kaşıntı)",
+          generic: "10 mg/5 mL (2 mg/mL) • Tipik ~0.5 mg/kg/doz, 6–8 saatte bir",
+          calcDose: (w) => {
+            const raw = w * 0.5;
+            const mg = Math.min(raw, 25);
+            const smart = smartOralChips(mg, [{ label: "10 mg/5 mL (2 mg/mL)", short: "10/5", mgPerMl: 2 }]);
+            return {
+              badge: `${fmtNum(mg, 1)} mg/doz${raw > 25 ? " (tavan 25)" : ""}`,
+              ml: smart.ml,
+              tabs: mg >= 22.5 ? ["Atarax 25 mg film tb (1 tb)"] : [],
+              highVolNote: smart.highVolNote
+            };
+          },
+          ageCheck: ageAtarax,
+          note: "Sedasyon yapar (özellikle gece kaşıntısında). Güncel KÜB günlük üst sınırlarını (<6 yaş genelde max 50 mg/gün; ≥6 yaş 50–100 mg/gün) doğrulayın. Yanında ılık duş, kısa tırnak ve kalamin losyon önerilir."
+        },
+        {
+          name: "Asiklovir PO (Zovirax / Asivir — Yalnızca Riskli Olgu)",
+          generic: "20 mg/kg/doz × 4/gün (5 gün, max 800 mg/doz) • İlk 24 saatte!",
+          calcDose: (w) => {
+            const raw = w * 20;
+            const mg = Math.min(raw, 800);
+            const smart = smartOralChips(mg, [{ label: "200 mg/5 mL (40 mg/mL)", short: "200/5", mgPerMl: 40 }]);
+            const tabs = mg >= 750
+              ? ["Asiklovir 800 mg tb (1×800 mg) veya 2×400 mg tb"]
+              : (mg >= 550 && w >= 25 ? ["Asiklovir 400 / 200 mg tb alt. (KÜB kontrol)"]
+              : (mg >= 380 && w >= 20 ? ["Asiklovir 400 mg tb (1×400 mg)"] : []));
+            return {
+              badge: `${fmtNum(mg, 0)} mg/doz × 4 (${fmtNum(mg * 4, 0)} mg/gün)${raw > 800 ? " (tavan)" : ""}`,
+              ml: smart.ml,
+              tabs: tabs,
+              highVolNote: smart.highVolNote
+            };
+          },
+          ageCheck: (age) => (age === "lt3m")
+            ? { level: "danger", text: "⚠️ Yenidoğan/<3 ay olguda oral yerine yatış ve IV asiklovir değerlendirilmelidir." } : null,
+          note: "Sağlıklı <12 yaş çocukta rutin önerilmez. ≥12 yaş, kronik cilt/akciğer hastalığı, kronik salisilat/aralıklı steroid kullananlar veya ağır ikincil ev içi vaka şüphesinde ilk 24 saatte başlanır. ≥35 kg'da şurup (17.5–20 mL × 4) yerine tablet formu önerilir."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "Asiklovir IV (Ağır / İmmün Yetmezlikli / Yenidoğan)",
+          calcDose: (w) => ({
+            badge: `${fmtNum(w * 10, 0)} mg/doz × 3 IV (10 mg/kg, 8 sa arayla)*`,
+            ml: []
+          }),
+          note: "*İmmün yetmezlikte veya bazı protokollerde 500 mg/m²/doz (vücut yüzey alanına göre) kullanılır. Obezite/≥12 yaşta ideal kilo ve kurum/enfeksiyon protokolüyle teyit edin. Kristal nefropatisini önlemek için en az 1 saat infüzyon + yeterli hidrasyon!"
+        },
+        {
+          name: "%0.9 NaCl IV Bolus (Dehidratasyon/Sepsis)",
+          calcDose: (w) => {
+            const b = calcBolus(w);
+            return { badge: `${fmtNum(b.val, 0)} mL IV${b.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "20 mL/kg (tavan 1000 mL)."
+        }
+      ],
+      algo: "1) ASPİRİN & İBUFROFEN YASAKLA → 2) Parasetamol + kaşıntı bakımı (kalamin, ılık duş, kısa tırnak, antihistaminik) → 3) Risk grubunda ilk 24 saatte PO Asiklovir → 4) Komplikasyon/immün yetmezlikte IV Asiklovir + yatış → 5) Tüm lezyonlar kabuklanana dek izolasyon."
+    },
+    {
+      id: "kizamik",
+      title: "Kızamık (Morbilli / Measles)",
+      clinicalImages: [
+        {
+          slotKey: "kizamik_rash",
+          label: "Kızamık (makülopapüler döküntü)",
+          wikiTitle: "Measles",
+          commonsQuery: "measles rash child maculopapular",
+          searchLabel: "measles rash",
+          sensitive: false
+        },
+        {
+          slotKey: "kizamik_koplik",
+          label: "Koplik lekeleri (yanak mukozası)",
+          wikiTitle: "Koplik's spots",
+          commonsQuery: "Koplik spots measles",
+          searchLabel: "Koplik spots",
+          sensitive: false
+        }
+      ],
+      category: "Döküntü / Bulaşıcı",
+      subtitle: "3C + Koplik + sefalokaudal döküntü • A Vitamini + ACİL İZOLASYON",
+      keywords: "kızamık kizamik morbilli measles koplik 3c a vitamini izolasyon döküntü",
+      rashTip: "Yüksek ateş (39–40°C) + 3C (burun akıntısı/coryza, öksürük, konjonktivit) + yanak mukozasında Koplik lekeleri → kulak arkası ve saç çizgisinden başlayıp yüz→gövde→ekstremiteye yayılan, birleşme eğiliminde makülopapüler döküntü.",
+      ageAlert: (age) => (age === "lt3m" || age === "3to6m")
+        ? { level: "danger", pill: "Ağır risk!", text: "<6 ay (ve <1 yaş) bebeklerde kızamık komplikasyon ve mortalite riski yüksektir → düşük yatış eşiği ve A vitamini 50.000 IU!" }
+        : (age === "6to24m") ? { level: "warn", pill: "A vit yaşa göre", text: "6–11 ay: 100.000 IU • ≥12 ay: 200.000 IU A vitamini (ardışık 2 gün). <1 yaşta yakın takip!" } : null,
+      warnings: [
+        "ACİL TRİYAJ İZOLASYONU: Bekleme salonunda tutma! Hemen ayrı/negatif basınçlı odaya al ve N95 maske kullan.",
+        "Pnömoni (takipne, dispne, SpO₂ <92%) — en sık ağır komplikasyon ve mortalite nedeni!",
+        "Krup/stridor, letarji/nöbet/bilinç değişikliği (ensefalit), ağır ishal/dehidratasyon",
+        "Fotofobi/korneal bulanıklık (A vitamini eksikliği/ülser riski), malnütrisyon veya immün yetmezlik"
+      ],
+      isolation: [
+        "HAVA YOLU İZOLASYONU (en yüksek bulaşıcılıklı hastalıklardan!): Döküntüden 4 gün önce → 4 gün sonra bulaştırıcıdır.",
+        "Döküntü başlangıcından sonra EN AZ 4 tam gün izolasyon ve okuldan uzaklaştırma.",
+        "ACİL BİLDİRİMİ ZORUNLU HASTALIK! Temaslılarda (aşı 72 saat / IG 6 gün) profilaksi için Halk Sağlığı / Enfeksiyon birimine derhal bildir."
+      ],
+      hospitalCriteria: [
+        "Hipoksi/pnömoni, stridor/krup, ensefalit/bilinç değişikliği veya ağır dehidratasyon/oral intolerans.",
+        "<1 yaş ağır klinik, malnütrisyon veya immün yetmezlik. Kan gazı/lab: pH <7.30, pCO₂ >45, laktat artışı, elektrolit bozukluğu."
+      ],
+      primaryMeds: [
+        {
+          name: "A Vitamini (WHO/Pediatrik Kızamık Protokolü)",
+          generic: "Ardışık 2 gün, günde 1 kez PO (komplikasyonları azaltır)",
+          calcDose: (w, age) => {
+            if (age === "lt3m" || age === "3to6m") {
+              return { badge: "50.000 IU PO × 2 gün", ml: ["<6 ay dozu (ardışık 2 gün)"] };
+            }
+            if (age === "6to24m") {
+              return { badge: "6–11 ay: 100.000 IU • ≥12 ay: 200.000 IU PO", ml: ["Ardışık 2 gün günde 1 kez"] };
+            }
+            if (age === "2to6y" || age === "gt6y") {
+              return { badge: "200.000 IU PO × 2 gün", ml: ["≥12 ay dozu (ardışık 2 gün)"] };
+            }
+            return {
+              badge: "50.000 / 100.000 / 200.000 IU PO × 2 gün",
+              ml: ["<6 ay: 50 bin • 6–11 ay: 100 bin • ≥12 ay: 200 bin IU"]
+            };
+          },
+          note: "Göz/kornea bulgusu veya klinik A vitamini eksikliği varsa 2–4 hafta sonra 3. doz tekrarlanır. Mevcut preparat dozunu KÜB/kurum protokolüyle teyit edin."
+        },
+        parasetamolMed("Ateş ve halsizlik kontrolü için."),
+        ibuprofenMed("≥6 ay alternatif ateş düşürücü; dehidratasyonda kaçının.")
+      ],
+      ivMeds: [
+        {
+          name: "%0.9 NaCl IV Bolus (Dehidratasyon/Şokta)",
+          calcDose: (w) => {
+            const b = calcBolus(w);
+            return { badge: `${fmtNum(b.val, 0)} mL IV${b.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "20 mL/kg (tavan 1000 mL)."
+        },
+        {
+          name: "Holliday-Segar Günlük İdame Sıvı",
+          calcDose: (w) => {
+            const h = calcHolliday(w);
+            return { badge: `${fmtNum(h.val, 0)} mL/gün (${fmtNum(h.val/24, 1)} mL/saat)${h.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "Oral alamayan ağır/komplike kızamıkta."
+        }
+      ],
+      algo: "1) ACİL hava yolu izolasyonu + N95 + bildirim → 2) O₂ & hidrasyon → 3) A Vitamini (ardışık 2 gün) → 4) Parasetamol/destek → 5) Pnömoni/AOM/krup/ensefalit taraması (rutin profilaktik antibiyotik verilmez; bakteriyel süperinfeksiyonda başlanır)."
+    },
+    {
+      id: "kizamikcik",
+      title: "Kızamıkçık (Rubella)",
+      clinicalImages: [
+        {
+          slotKey: "kizamikcik_main",
+          label: "Kızamıkçık (soluk pembe döküntü)",
+          wikiTitle: "Rubella",
+          commonsQuery: "rubella rash child",
+          searchLabel: "rubella rash",
+          sensitive: false
+        }
+      ],
+      category: "Döküntü / Bulaşıcı",
+      subtitle: "Retroauriküler LAP + 3 günde solan soluk pembe döküntü",
+      keywords: "kızamıkçık kizamikcik rubella retroauriküler suboksipital lenfadenopati lap konjenital gebe",
+      rashTip: "Hafif ateş/halsizlik + ağrılı kulak arkası (retroauriküler) ve ense (suboksipital) lenfadenopati → yüzden başlayıp hızla aşağı yayılan ve tipik olarak 3 günde iz bırakmadan solan soluk pembe makülopapüler döküntü. Gençlerde artralji görülebilir.",
+      ageAlert: (age) => age === "lt3m" ? { level: "warn", pill: "<3 ay dikkat", text: "<3 ay ateşte öncelikle sepsis dışlanmalıdır; yenidoğanda konjenital rubella şüphesi varsa ileri tetkik gerekir." } : null,
+      warnings: [
+        "⛔ GEBE TEMASI (özellikle ilk trimester): Konjenital Rubella Sendromu riski → acil kadın-doğum/enfeksiyon değerlendirmesi!",
+        "Peteşi/purpura veya mukozal kanama (trombositopeni)",
+        "Baş ağrısı, kusma, bilinç değişikliği (nadir ensefalit)"
+      ],
+      isolation: [
+        "DAMLACIK İZOLASYONU: Döküntüden 7 gün önce → 7 gün sonra bulaştırıcıdır.",
+        "Döküntü başlangıcından sonra tipik olarak 7 GÜN okul/kreşten ve ÖZELLİKLE GEBELERDEN uzaklaştırılır.",
+        "Bildirimi zorunlu bulaşıcı hastalık kapsamındadır."
+      ],
+      hospitalCriteria: [
+        "Komplikasyonsuz olguda yatış gerekmez.",
+        "Ensefalit, ciddi trombositopenik kanama veya yüksek riskli bebekte klinik bozulma varsa yatış."
+      ],
+      primaryMeds: [
+        parasetamolMed("Hafif ateş/eklem ağrısı için."),
+        ibuprofenMed("≥6 ay eklem ağrısı/ateşte alternatif; dehidratasyonda kaçının.")
+      ],
+      ivMeds: [],
+      algo: "Gebe temasını mutlaka sorgula + bildir → Destek tedavisi + 7 gün izolasyon. Antibiyotik verilmez."
+    },
+    {
+      id: "kizil",
+      title: "Kızıl (Skarlatina — AGBHS)",
+      clinicalImages: [
+        {
+          slotKey: "kizil_rash",
+          label: "Kızıl (zımpara kâğıdı döküntüsü)",
+          wikiTitle: "Scarlet fever",
+          commonsQuery: "scarlet fever rash child",
+          searchLabel: "scarlet fever rash",
+          sensitive: false
+        },
+        {
+          slotKey: "kizil_tongue",
+          label: "Çilek dili görünümü",
+          wikiTitle: "Strawberry tongue",
+          commonsQuery: "strawberry tongue scarlet fever",
+          searchLabel: "strawberry tongue",
+          sensitive: false
+        }
+      ],
+      category: "Döküntü / Bulaşıcı",
+      subtitle: "Zımpara kâğıdı döküntü + çilek dili • Largopen / Deposilin / Klacid",
+      keywords: "kızıl kizil skarlatina scarlatina zımpara kağıdı çilek dili pastia beta agbhs largopen deposilin klacid",
+      rashTip: "Ateş ve boğaz ağrısı sonrası gövdeden yayılan 'zımpara kâğıdı' hissi veren yaygın ince eritematöz papüler döküntü, kıvrım yerlerinde koyu çizgiler (Pastia), ağız çevresi solukluk ve çilek dili (önce beyaz, sonra kırmızı). İyileşirken el-ayaklarda soyulma olur.",
+      ageAlert: (age) => (age === "lt3m" || age === "3to6m" || age === "6to24m")
+        ? { level: "warn", pill: "<3 yaş ayırıcı", text: "<2–3 yaşta klasik AGBHS kızıl daha nadirdir; viral döküntüler ve uzamış ateşte Kawasaki hastalığını ayırıcı tanıda tutun." } : null,
+      warnings: [
+        "Stridor, salya akıntısı, trismus veya asimetrik tonsil (peritonsiller/retrofarengeal apse!)",
+        "Hipotansiyon, taşikardi, hızlı döküntü/toksik tablo (streptokokal toksik şok sendromu)",
+        "Oral alamama / dehidratasyon veya 5 günden uzun ateş (Kawasaki dışla!)"
+      ],
+      isolation: [
+        "DAMLACIK İZOLASYONU: Antibiyotik başlandıktan 12–24 saat sonra (ateş düşmüş ve çocuk iyiyse) okul/kreşe dönebilir.",
+        "Romatizmal ateş riskini önlemek için oral antibiyotik 10 GÜN tamamlanmalıdır."
+      ],
+      hospitalCriteria: [
+        "Hava yolu obstrüksiyonu riski, derin boyun/peritonsiller apse şüphesi, toksik şok bulguları veya oral alamama/dehidratasyon.",
+        "Ciddi lökositoz/CRP yüksekliği ve toksik klinik eşliğinde IV antibiyotik ve sıvı desteği."
+      ],
+      primaryMeds: [
+        {
+          name: "Largopen (Amoksisilin — İlk Tercih)",
+          generic: "50 mg/kg/gün PO, 1–2 dozda (10 gün)",
+          mgPerKgDay: 50, maxDayMg: 1000, doses: 1,
+          forms: [
+            { label: "400 mg/5 mL", short: "400/5", mgPerMl: 80 },
+            { label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }
+          ],
+          tabHint: (perDose, w) => amoxTabChip(perDose, w),
+          ageCheck: ageYoungPoAbx,
+          note: "10 gün tamamlanmalıdır. Tek doz yüksek gelirse 2'ye bölünebilir."
+        },
+        {
+          name: "Klacid (Klaritromisin — Penisilin Alerjisi)",
+          generic: "15 mg/kg/gün PO, 2 dozda",
+          mgPerKgDay: 15, maxDayMg: 500, doses: 2,
+          forms: [
+            { label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
+            { label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
+          ],
+          tabHint: (perDose, w) => perDose >= 225 && w >= 25 ? ["Klacid 250 mg tb (1×250 mg)"] : [],
+          ageCheck: ageYoungPoAbx
+        },
+        parasetamolMed("Boğaz ağrısı ve ateş kontrolü için.")
+      ],
+      ivMeds: [
+        {
+          name: "Deposilin (Benzatin Penisilin G IM)",
+          calcDose: (w) => ({
+            badge: w < 27 ? "600.000 Ü IM tek doz (<27 kg)" : "1.200.000 Ü IM tek doz (≥27 kg)",
+            ml: []
+          }),
+          note: "Oral uyumsuz veya yutamayan hastada tek doz."
+        }
+      ],
+      algo: "Hızlı antijen / boğaz kültürü ile AGBHS doğrula → Largopen PO 10 gün (alerjide Klacid, uyumsuzlukta Deposilin IM) → 12–24 saat sonra okula dönüş."
+    },
+    {
+      id: "hfmd",
+      title: "El-Ayak-Ağız Hastalığı (HFMD)",
+      clinicalImages: [
+        {
+          slotKey: "hfmd_main",
+          label: "El-ayak-ağız (avuç içi / ayak / ağız)",
+          wikiTitle: "Hand, foot, and mouth disease",
+          commonsQuery: "hand foot mouth disease rash vesicles",
+          searchLabel: "hand foot and mouth disease",
+          sensitive: false
+        }
+      ],
+      category: "Döküntü / Bulaşıcı",
+      subtitle: "Coxsackie / Enterovirüs • Ağız ülseri + avuç/ayak vezikülü",
+      keywords: "el ayak ağız hfmd coxsackie koksaki enterovirüs ağız yarası aft vezikül herpanjina onikomadez",
+      rashTip: "Ateş sonrası ağız içinde ağrılı vezikül/ülserler (beslenme reddi!) + avuç içi, ayak tabanı ve sıklıkla gluteal/diz çevresinde oval gri vezikül veya kırmızı papüller. Haftalar sonra geçici tırnak düşmesi (onikomadez) görülebilir.",
+      ageAlert: (age) => age === "lt3m" ? { level: "warn", pill: "<3 ay risk", text: "<3 ay ateşte ve beslenme reddinde sepsis ve erken dehidratasyon riski → düşük yatış eşiği!" } : null,
+      warnings: [
+        "Oral sıvı reddi ve dehidratasyon (çökük göz, azalmış idrar çıkışı, letarji) — en sık yatış nedeni!",
+        "EV-71 / nörolojik uyarı: myoklonik sıçramalar, ataksi, ense sertliği, letarji, aşırı huzursuzluk",
+        "Kardiyopulmoner uyarı: açıklanamayan taşikardi, solunum sıkıntısı, pembe köpüklü balgam/akciğer ödemi",
+        "⛔ Küçük çocuklarda lidokain/benzokain içeren topikal ağız jellerinden toksisite/methemoglobinemi riski nedeniyle kaçının!"
+      ],
+      isolation: [
+        "Ateşsiz, ağızdan rahat sıvı alabilen ve aktif açık vezikülleri kontrol altındaki çocuk kreş/okula dönebilir.",
+        "Enterovirüs dışkıdan haftalarca atılabilir → bez değişimi sonrası titiz el yıkama ve oyuncak temizliği şarttır."
+      ],
+      hospitalCriteria: [
+        "Ağız ağrısı nedeniyle sıvı alamama / dehidratasyon (kan gazında BE ≤ -7 mEq/L, pH <7.25–7.30, elektrolit bozukluğu).",
+        "Nörolojik bulgu (menenjit/ensefalit, myoklonus, ataksi) veya açıklanamayan taşikardi/solunum sıkıntısı."
+      ],
+      primaryMeds: [
+        parasetamolMed("Ağız ağrısı ve ateş için düzenli verilirse beslenmeyi belirgin rahatlatır."),
+        ibuprofenMed("≥6 ay ağız ağrısı için alternatif; dehidratasyonda KAÇININ!"),
+        {
+          name: "ORS / Soğuk-Yumuşak Sıvılar",
+          generic: "Dehidratasyon önleme",
+          calcDose: (w) => ({
+            badge: `Hedef günlük ~${fmtNum(calcHolliday(w).val, 0)} mL sıvı (az-sık, soğuk)`,
+            ml: ["Soğuk süt, yoğurt, ayran, ORS (asitli/tuzlu gıdadan kaçın!)"]
+          }),
+          note: "Soğuk sıvılar ağız ağrısını yatıştırır; pipet/kaşık/şırınga ile küçük yudumlar denenebilir."
+        }
+      ],
+      ivMeds: [
+        {
+          name: "%0.9 NaCl IV Bolus (Dehidratasyon/Şokta)",
+          calcDose: (w) => {
+            const b = calcBolus(w);
+            return { badge: `${fmtNum(b.val, 0)} mL IV${b.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "20 mL/kg (tavan 1000 mL)."
+        },
+        {
+          name: "Holliday-Segar Günlük İdame Sıvı",
+          calcDose: (w) => {
+            const h = calcHolliday(w);
+            return { badge: `${fmtNum(h.val, 0)} mL/gün (${fmtNum(h.val/24, 1)} mL/saat)${h.capped ? " (tavan)" : ""}`, ml: [] };
+          },
+          note: "Oral sıvı reddi nedeniyle beslenemeyen hastada."
+        }
+      ],
+      algo: "1) Nörolojik/kardiyopulmoner kırmızı bayrakları dışla → 2) Ağrı kontrolü (Parasetamol/İbuprofen) → 3) Soğuk/yumuşak sıvı + ORS (lidokainli jel yok!) → 4) İdrar çıkışı azsa IV sıvı + yatış. Antibiyotik verilmez."
     }
   ];
 
@@ -1878,6 +2919,484 @@
       }));
     } catch (e) { /* gizli mod / depolama kapalı */ }
   }
+
+  // Açık lisanslı klinik fotoğraf motoru (Wikipedia / Wikimedia Commons API + Lightbox)
+  const IMG_PREF_KEY = "pediatrik_spot_rehber_img_v1";
+  const MAX_CONCURRENT_SLOTS = 3;
+  const photoCache = new Map(); // slotKey -> { status: "idle"|"loading"|"ready"|"error", items: [], idx: 0, msg: "" }
+  const slotHiddenState = new Map(); // slotKey -> boolean
+  const failedImgUrls = new Set(); // yüklenemeyen görsel URL'leri (sonsuz döngü önler)
+  const SLOT_META = new Map(); // slotKey -> { slot, diseaseTitle }
+  const fetchQueue = [];
+  let activeFetches = 0;
+
+  DISEASES.forEach(d => {
+    if (Array.isArray(d.clinicalImages)) {
+      d.clinicalImages.forEach(slot => {
+        SLOT_META.set(slot.slotKey, { slot, diseaseTitle: d.title });
+        if (slot.sensitive) slotHiddenState.set(slot.slotKey, true);
+      });
+    }
+  });
+
+  function loadImgPrefs() {
+    try {
+      const raw = localStorage.getItem(IMG_PREF_KEY);
+      if (!raw) return {};
+      return JSON.parse(raw) || {};
+    } catch (e) { return {}; }
+  }
+  function saveImgPref(slotKey, fileTitle) {
+    try {
+      const prefs = loadImgPrefs();
+      prefs[slotKey] = fileTitle;
+      localStorage.setItem(IMG_PREF_KEY, JSON.stringify(prefs));
+    } catch (e) { /* depolama kapalı */ }
+  }
+
+  function safeHttpsUrl(u) {
+    if (typeof u !== "string") return "";
+    const s = u.trim();
+    if (s.indexOf("https://") === 0) return s;
+    if (s.indexOf("//") === 0) return "https:" + s;
+    return "";
+  }
+
+  function stripHtmlText(raw) {
+    if (!raw) return "";
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(String(raw), "text/html");
+      return (doc.body && doc.body.textContent ? doc.body.textContent : "").replace(/\s+/g, " ").trim();
+    } catch (e) {
+      return String(raw).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    }
+  }
+
+  function checkOpenLicense(meta) {
+    if (!meta) return { ok: false, name: "Bilinmiyor" };
+    if (meta.NonFree && String(meta.NonFree.value).toLowerCase() === "true") {
+      return { ok: false, name: "Özgür olmayan lisans" };
+    }
+    const licRaw = (meta.LicenseShortName && meta.LicenseShortName.value)
+      ? meta.LicenseShortName.value
+      : (meta.UsageTerms && meta.UsageTerms.value ? meta.UsageTerms.value : "");
+    const lic = stripHtmlText(licRaw).trim();
+    if (!lic) return { ok: false, name: "Lisans bilgisi yok" };
+    const low = lic.toLowerCase();
+    if (/(fair use|non-free|copyrighted|all rights reserved|permission only)/.test(low)) {
+      return { ok: false, name: lic };
+    }
+    const ok = /(public domain|\bpd\b|\bcc0\b|\bcc[\s-]*by|\bcc[\s-]*zero|attribution|share[\s-]*alike|gfdl|free|open)/.test(low);
+    return { ok, name: lic };
+  }
+
+  const NON_PHOTO_RE = /\b(map|chart|graph|diagram|schema|cycle|icon|logo|poster|stamp|banner|vaccine|vaccination|syringe|history|cases|mortality|death|incidence|outbreak|distribution|micrograph|tem|sem|virion|model|drawing|illustration|cartoon|vector|book|page|coat\s*of\s*arms|flag|statue|portrait\s*of|gravestone|philatelic|envelope|newspaper|advert|flyer|leaflet|pamphlet|timeline|epidemic|data|table|matrix)\b/i;
+
+  function isLikelyClinicalPhoto(title, desc) {
+    const cleanTitle = String(title || "").replace(/^File:/i, "").replace(/_/g, " ");
+    const combined = `${cleanTitle} ${String(desc || "").slice(0, 220)}`;
+    if (NON_PHOTO_RE.test(cleanTitle)) return false;
+    if (/\b(electron micrograph|distribution map|world map|incidence chart|life cycle|vaccination campaign|propaganda poster)\b/i.test(combined)) {
+      return false;
+    }
+    return true;
+  }
+
+  function fetchJsonWithTimeout(url, timeoutMs) {
+    const hasAbort = typeof AbortController === "function";
+    const ctrl = hasAbort ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 9000) : null;
+    const opts = ctrl ? { signal: ctrl.signal } : {};
+    return fetch(url, opts).then(
+      res => {
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      },
+      err => {
+        if (timer) clearTimeout(timer);
+        throw err;
+      }
+    );
+  }
+
+  function parseImagePage(page, sourceTag) {
+    if (!page || !Array.isArray(page.imageinfo) || !page.imageinfo.length) return null;
+    const info = page.imageinfo[0];
+    const mime = String(info.mime || "").toLowerCase();
+    if (mime !== "image/jpeg" && mime !== "image/png" && mime !== "image/webp") return null;
+    const w = Number(info.width || 0);
+    const h = Number(info.height || 0);
+    if (w < 240 || h < 180) return null;
+    const meta = info.extmetadata || {};
+    const licInfo = checkOpenLicense(meta);
+    if (!licInfo.ok) return null;
+    const thumbUrl = safeHttpsUrl(info.thumburl || info.url);
+    const fullUrl = safeHttpsUrl(info.thumburl || info.url);
+    const sourceUrl = safeHttpsUrl(info.descriptionurl);
+    if (!thumbUrl || !sourceUrl || failedImgUrls.has(thumbUrl)) return null;
+    const descRaw = meta.ImageDescription && meta.ImageDescription.value ? meta.ImageDescription.value : "";
+    const desc = stripHtmlText(descRaw).slice(0, 180);
+    const title = String(page.title || "File:");
+    if (!isLikelyClinicalPhoto(title, desc)) return null;
+    let artist = stripHtmlText(meta.Artist && meta.Artist.value ? meta.Artist.value : "");
+    if (!artist) artist = stripHtmlText(meta.Credit && meta.Credit.value ? meta.Credit.value : "");
+    if (artist.length > 70) artist = artist.slice(0, 67) + "...";
+    if (!artist) artist = "Wikimedia Commons";
+    return {
+      title,
+      thumbUrl,
+      fullUrl,
+      sourceUrl,
+      license: licInfo.name,
+      artist,
+      desc,
+      sourceTag: sourceTag || "Wikimedia Commons"
+    };
+  }
+
+  function fetchWikiLeadCandidate(wikiTitle) {
+    if (!wikiTitle) return Promise.resolve(null);
+    const leadUrl = "https://en.wikipedia.org/w/api.php?action=query&origin=*&format=json&formatversion=2&redirects=1&prop=pageimages&piprop=name&titles=" + encodeURIComponent(wikiTitle);
+    return fetchJsonWithTimeout(leadUrl, 9000)
+      .then(data => {
+        const pages = data && data.query && Array.isArray(data.query.pages) ? data.query.pages : [];
+        const p = pages[0];
+        if (!p || !p.pageimage) return null;
+        const fileTitle = "File:" + p.pageimage;
+        const infoUrl = "https://en.wikipedia.org/w/api.php?action=query&origin=*&format=json&formatversion=2&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1200&titles=" + encodeURIComponent(fileTitle);
+        return fetchJsonWithTimeout(infoUrl, 9000).then(infoData => {
+          const iPages = infoData && infoData.query && Array.isArray(infoData.query.pages) ? infoData.query.pages : [];
+          return parseImagePage(iPages[0], "Wikipedia / Commons");
+        });
+      })
+      .catch(() => null);
+  }
+
+  function fetchCommonsCandidates(query) {
+    if (!query) return Promise.resolve([]);
+    const url = "https://commons.wikimedia.org/w/api.php?action=query&origin=*&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=15&gsrsearch=" + encodeURIComponent(query) + "&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1200";
+    return fetchJsonWithTimeout(url, 9000)
+      .then(data => {
+        const pages = data && data.query && Array.isArray(data.query.pages) ? data.query.pages.slice() : [];
+        pages.sort((a, b) => (a.index || 999) - (b.index || 999));
+        const out = [];
+        pages.forEach(pg => {
+          const parsed = parseImagePage(pg, "Wikimedia Commons");
+          if (parsed) out.push(parsed);
+        });
+        return out;
+      })
+      .catch(() => []);
+  }
+
+  function pumpFetchQueue() {
+    while (activeFetches < MAX_CONCURRENT_SLOTS && fetchQueue.length > 0) {
+      const slotKey = fetchQueue.shift();
+      executeSlotFetch(slotKey);
+    }
+  }
+
+  function executeSlotFetch(slotKey) {
+    const entry = SLOT_META.get(slotKey);
+    if (!entry) return;
+    const slot = entry.slot;
+    activeFetches += 1;
+
+    Promise.all([
+      fetchWikiLeadCandidate(slot.wikiTitle),
+      fetchCommonsCandidates(slot.commonsQuery)
+    ]).then(results => {
+      activeFetches = Math.max(0, activeFetches - 1);
+      const lead = results[0];
+      const list = results[1] || [];
+      const seen = new Set();
+      const merged = [];
+      const pushUnique = (item) => {
+        if (!item) return;
+        const norm = item.title.replace(/_/g, " ").toLowerCase();
+        if (seen.has(norm)) return;
+        seen.add(norm);
+        merged.push(item);
+      };
+      pushUnique(lead);
+      list.forEach(pushUnique);
+
+      if (!merged.length) {
+        photoCache.set(slotKey, {
+          status: "error",
+          items: [],
+          idx: 0,
+          msg: "Uygun açık lisanslı fotoğraf şu an getirilemedi (bağlantı kısıtı veya uygun sonuç bulunamadı)."
+        });
+      } else {
+        const prefs = loadImgPrefs();
+        const preferredTitle = prefs[slotKey];
+        let startIdx = 0;
+        if (preferredTitle) {
+          const found = merged.findIndex(it => it.title === preferredTitle);
+          if (found !== -1) startIdx = found;
+        }
+        photoCache.set(slotKey, {
+          status: "ready",
+          items: merged.slice(0, 10),
+          idx: startIdx,
+          msg: ""
+        });
+      }
+      refreshSlotDom(slotKey);
+      pumpFetchQueue();
+    }).catch(() => {
+      activeFetches = Math.max(0, activeFetches - 1);
+      photoCache.set(slotKey, {
+        status: "error",
+        items: [],
+        idx: 0,
+        msg: "Fotoğraf servisine ulaşılamadı. İnternet bağlantısını kontrol edip tekrar deneyin."
+      });
+      refreshSlotDom(slotKey);
+      pumpFetchQueue();
+    });
+  }
+
+  function loadSlotPhotos(slotKey, forceReload) {
+    const entry = SLOT_META.get(slotKey);
+    if (!entry) return;
+    const slot = entry.slot;
+    const existing = photoCache.get(slotKey);
+    if (!forceReload && existing && (existing.status === "loading" || existing.status === "ready")) {
+      return;
+    }
+
+    if (slot.localUrl) {
+      photoCache.set(slotKey, {
+        status: "ready",
+        idx: 0,
+        items: [{
+          title: slot.label,
+          thumbUrl: slot.localUrl,
+          fullUrl: slot.localUrl,
+          sourceUrl: slot.localSourceUrl || slot.localUrl,
+          license: slot.localLicense || "Açık lisans",
+          artist: slot.localArtist || "Yerel arşiv",
+          desc: slot.label,
+          sourceTag: "Yerel"
+        }],
+        msg: ""
+      });
+      refreshSlotDom(slotKey);
+      return;
+    }
+
+    if (forceReload) {
+      failedImgUrls.clear();
+    }
+
+    photoCache.set(slotKey, { status: "loading", items: [], idx: 0, msg: "" });
+    refreshSlotDom(slotKey);
+    if (fetchQueue.indexOf(slotKey) === -1) {
+      fetchQueue.push(slotKey);
+    }
+    pumpFetchQueue();
+  }
+
+  function handleBrokenSlotImage(slotKey, badUrl) {
+    if (badUrl) failedImgUrls.add(badUrl);
+    const st = photoCache.get(slotKey);
+    if (!st || st.status !== "ready") return;
+    st.items = st.items.filter(it => it.thumbUrl !== badUrl && it.fullUrl !== badUrl);
+    if (st.items.length === 0) {
+      photoCache.set(slotKey, {
+        status: "error",
+        items: [],
+        idx: 0,
+        msg: "Görseller sunucudan yüklenemedi (geçici hız sınırı veya ağ kısıtı)."
+      });
+    } else {
+      st.idx = st.idx % st.items.length;
+    }
+    refreshSlotDom(slotKey);
+  }
+
+  function ensureCardPhotosLoaded(disease) {
+    if (!disease || !Array.isArray(disease.clinicalImages)) return;
+    disease.clinicalImages.forEach(slot => {
+      const st = photoCache.get(slot.slotKey);
+      if (!st || st.status === "idle") {
+        loadSlotPhotos(slot.slotKey, false);
+      }
+    });
+  }
+
+  function buildPhotoCardInner(slotKey) {
+    const entry = SLOT_META.get(slotKey);
+    if (!entry) return "";
+    const slot = entry.slot;
+    const st = photoCache.get(slotKey) || { status: "idle", items: [], idx: 0, msg: "" };
+    const isHidden = Boolean(slotHiddenState.get(slotKey));
+    const commonsSearchUrl = "https://commons.wikimedia.org/w/index.php?search=" + encodeURIComponent(slot.searchLabel || slot.commonsQuery);
+
+    if (st.status === "idle" || st.status === "loading") {
+      return `
+        <div class="photo-label"><span>${escapeHtml(slot.label)}</span></div>
+        <div class="photo-placeholder">
+          <div class="photo-spinner" aria-hidden="true"></div>
+          <span>Açık lisanslı fotoğraf yükleniyor...</span>
+        </div>`;
+    }
+
+    if (st.status === "error" || !st.items.length) {
+      return `
+        <div class="photo-label"><span>${escapeHtml(slot.label)}</span></div>
+        <div class="photo-placeholder">
+          <span>⚠️ ${escapeHtml(st.msg || "Fotoğraf yüklenemedi.")}</span>
+          <div class="photo-nav">
+            <button class="photo-btn" type="button" data-action="retry" data-slot="${escapeHtml(slotKey)}">↻ Tekrar Dene</button>
+            <a class="photo-btn" href="${escapeHtml(commonsSearchUrl)}" target="_blank" rel="noopener noreferrer">Commons'ta Ara ↗</a>
+          </div>
+        </div>`;
+    }
+
+    const item = st.items[st.idx] || st.items[0];
+    const total = st.items.length;
+    const stageCls = isHidden ? "photo-stage blurred" : "photo-stage";
+    const privacyText = slot.sensitive ? "Bez bölgesi klinik fotoğrafı" : "Görsel gizlendi";
+
+    return `
+      <div class="photo-label">
+        <span>${escapeHtml(slot.label)}</span>
+      </div>
+      <div class="${stageCls}" data-action="${isHidden ? "reveal" : "zoom"}" data-slot="${escapeHtml(slotKey)}" role="button" tabindex="0" aria-label="${escapeHtml(isHidden ? slot.label + " göster" : slot.label + " büyüt")}">
+        <img data-slot-img="${escapeHtml(slotKey)}" src="${escapeHtml(item.thumbUrl)}" alt="${escapeHtml(slot.label + (item.desc ? " — " + item.desc : ""))}" loading="lazy" />
+        ${isHidden
+          ? `<button class="photo-privacy-overlay" type="button" data-action="reveal" data-slot="${escapeHtml(slotKey)}">
+               <strong>👁 Dokun ve Göster</strong>
+               <span>${escapeHtml(privacyText)}</span>
+             </button>`
+          : `<span class="photo-zoom-pill">🔍 Büyüt</span>`}
+      </div>
+      <div class="photo-controls">
+        <div class="photo-nav">
+          <button class="photo-btn" type="button" data-action="prev" data-slot="${escapeHtml(slotKey)}" ${total <= 1 ? "disabled" : ""} aria-label="Önceki fotoğraf">‹</button>
+          <span class="photo-idx">${st.idx + 1} / ${total}</span>
+          <button class="photo-btn" type="button" data-action="next" data-slot="${escapeHtml(slotKey)}" ${total <= 1 ? "disabled" : ""} aria-label="Sonraki fotoğraf">›</button>
+        </div>
+        <div class="photo-nav">
+          <button class="photo-btn" type="button" data-action="toggle-hide" data-slot="${escapeHtml(slotKey)}">${isHidden ? "👁 Göster" : "🙈 Gizle"}</button>
+          ${!isHidden ? `<button class="photo-btn" type="button" data-action="zoom" data-slot="${escapeHtml(slotKey)}">⤢ Büyüt</button>` : ""}
+        </div>
+      </div>
+      <div class="photo-meta">
+        <span class="photo-lic">${escapeHtml(item.license)}</span>
+        ${escapeHtml(item.artist)} •
+        <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">Kaynak ↗</a>
+        <span class="photo-note">Tipik görünüm örneğidir; cilt tonu ve hastalık gününe göre değişir, tek başına tanı koydurmaz.</span>
+      </div>`;
+  }
+
+  function refreshSlotDom(slotKey) {
+    const el = document.querySelector(`.photo-card[data-slot-key="${slotKey}"]`);
+    if (el) {
+      el.innerHTML = buildPhotoCardInner(slotKey);
+    }
+    if (activeLightboxSlot === slotKey && lightboxEl && lightboxEl.classList.contains("open")) {
+      const st = photoCache.get(slotKey);
+      if (!st || st.status !== "ready" || !st.items.length) closeLightbox();
+      else renderLightboxContent();
+    }
+  }
+
+  // Lightbox kontrolü
+  let activeLightboxSlot = null;
+  let lbLastFocus = null;
+  const lightboxEl = document.getElementById("photoLightbox");
+  const lbTitle = document.getElementById("lbTitle");
+  const lbImg = document.getElementById("lbImg");
+  const lbFoot = document.getElementById("lbFoot");
+  const lbStage = document.getElementById("lbStage");
+  const lbZoomBtn = document.getElementById("lbZoom");
+  const lbPrevBtn = document.getElementById("lbPrev");
+  const lbNextBtn = document.getElementById("lbNext");
+  const lbCloseBtn = document.getElementById("lbClose");
+
+  function renderLightboxContent() {
+    if (!activeLightboxSlot) return;
+    const entry = SLOT_META.get(activeLightboxSlot);
+    const st = photoCache.get(activeLightboxSlot);
+    if (!entry || !st || !st.items.length) return;
+    const item = st.items[st.idx] || st.items[0];
+    const total = st.items.length;
+    lbTitle.textContent = `${entry.diseaseTitle} — ${entry.slot.label} (${st.idx + 1}/${total})`;
+    lbImg.src = item.fullUrl;
+    lbImg.alt = `${entry.slot.label}${item.desc ? " — " + item.desc : ""}`;
+    lbPrevBtn.disabled = total <= 1;
+    lbNextBtn.disabled = total <= 1;
+    lbFoot.innerHTML = `
+      <span class="photo-lic">${escapeHtml(item.license)}</span>
+      <strong>${escapeHtml(item.artist)}</strong> •
+      <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons / Kaynak Sayfası ↗</a>
+      ${item.desc ? `<div style="margin-top:3px; opacity:0.9;">${escapeHtml(item.desc)}</div>` : ""}
+      <span class="lightbox-warn">Tipik görünüm örneğidir; cilt tonu ve hastalık gününe göre değişebilir, tek başına tanı koydurmaz.</span>`;
+  }
+
+  function openLightbox(slotKey) {
+    const st = photoCache.get(slotKey);
+    if (!st || st.status !== "ready" || !st.items.length) return;
+    lbLastFocus = document.activeElement;
+    activeLightboxSlot = slotKey;
+    lbStage.classList.remove("zoomed");
+    lbZoomBtn.textContent = "2×";
+    renderLightboxContent();
+    lightboxEl.classList.add("open");
+    lightboxEl.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (lbCloseBtn) lbCloseBtn.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightboxEl.classList.contains("open")) return;
+    lightboxEl.classList.remove("open");
+    lightboxEl.setAttribute("aria-hidden", "true");
+    lbStage.classList.remove("zoomed");
+    lbZoomBtn.textContent = "2×";
+    lbImg.src = "";
+    activeLightboxSlot = null;
+    document.body.style.overflow = "";
+    if (lbLastFocus && typeof lbLastFocus.focus === "function") {
+      try { lbLastFocus.focus(); } catch (e) {}
+    }
+  }
+
+  function stepSlot(slotKey, delta) {
+    const st = photoCache.get(slotKey);
+    if (!st || st.status !== "ready" || st.items.length <= 1) return;
+    st.idx = (st.idx + delta + st.items.length) % st.items.length;
+    saveImgPref(slotKey, st.items[st.idx].title);
+    refreshSlotDom(slotKey);
+  }
+
+  lbImg.addEventListener("error", () => {
+    if (!activeLightboxSlot) return;
+    const bad = lbImg.getAttribute("src") || "";
+    handleBrokenSlotImage(activeLightboxSlot, bad);
+  });
+  lbCloseBtn.addEventListener("click", closeLightbox);
+  lbZoomBtn.addEventListener("click", () => {
+    const nowZoomed = lbStage.classList.toggle("zoomed");
+    lbZoomBtn.textContent = nowZoomed ? "1×" : "2×";
+  });
+  lbPrevBtn.addEventListener("click", () => { if (activeLightboxSlot) stepSlot(activeLightboxSlot, -1); });
+  lbNextBtn.addEventListener("click", () => { if (activeLightboxSlot) stepSlot(activeLightboxSlot, 1); });
+  lbStage.addEventListener("click", (e) => {
+    if (e.target === lbStage) closeLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!lightboxEl.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    else if (e.key === "ArrowLeft" && activeLightboxSlot) stepSlot(activeLightboxSlot, -1);
+    else if (e.key === "ArrowRight" && activeLightboxSlot) stepSlot(activeLightboxSlot, 1);
+  });
 
   let activeCategory = "Tümü";
   const openIds = new Set(["age"]);
@@ -1933,19 +3452,29 @@
   function evalMed(m, w, age, isIv = false) {
     const ageNote = typeof m.ageCheck === "function" ? m.ageCheck(age) : null;
     if (w === null) {
-      return { badge: "Kilo girin", ml: [], missing: true, ageNote };
+      return { badge: "Kilo girin", ml: [], tabs: [], alts: [], highVolNote: "", missing: true, ageNote };
     }
     if (typeof m.calcDose === "function") {
       const res = m.calcDose(w, age);
-      return { badge: res.badge, ml: res.ml || [], missing: false, ageNote };
+      return {
+        badge: res.badge,
+        ml: res.ml || [],
+        tabs: res.tabs || [],
+        alts: res.alts || [],
+        highVolNote: res.highVolNote || "",
+        missing: false,
+        ageNote
+      };
     }
     const rawDay = w * m.mgPerKgDay;
     const totalDay = Math.min(rawDay, m.maxDayMg);
     const perDose = totalDay / m.doses;
     const capped = rawDay > m.maxDayMg ? " (tavan)" : "";
     const badge = `${fmtNum(perDose, 0)} mg/doz × ${m.doses} (${fmtNum(totalDay, 0)} mg/gün)${capped}`;
-    const ml = mgToMlChips(perDose, m.forms, isIv);
-    return { badge, ml, missing: false, ageNote };
+    const oralRes = isIv ? { ml: mgToMlChips(perDose, m.forms, true), highVolNote: "" } : smartOralChips(perDose, m.forms);
+    const tabs = typeof m.tabHint === "function" ? m.tabHint(perDose, w, age) : [];
+    const alts = typeof m.altHint === "function" ? m.altHint(perDose, totalDay, w) : [];
+    return { badge, ml: oralRes.ml, tabs, alts, highVolNote: oralRes.highVolNote, missing: false, ageNote };
   }
 
   function renderMedList(meds, w, age, isIv = false) {
@@ -1954,6 +3483,7 @@
       const itemCls = res.ageNote ? (res.ageNote.level === "danger" ? "med-danger" : "med-warn") : "";
       const borderStyle = isIv && !res.ageNote ? 'style="border-color:rgba(124,58,237,0.3);"' : "";
       const badgeCls = res.missing ? "dose-badge missing" : (isIv ? "dose-badge iv" : "dose-badge");
+      const hasChips = res.ml.length || res.alts.length || res.tabs.length;
       return `
         <div class="med-item ${itemCls}" ${borderStyle}>
           <div class="med-top">
@@ -1963,10 +3493,13 @@
             </div>
             <span class="${badgeCls}">${escapeHtml(res.badge)}</span>
           </div>
-          ${res.ml.length ? `
+          ${hasChips ? `
             <div class="ml-row">
               ${res.ml.map(x => `<span class="ml-chip ${isIv ? "iv-ml" : ""}">📦 ${escapeHtml(x)}</span>`).join("")}
+              ${res.alts.map(x => `<span class="ml-chip alt-ml">🔄 ${escapeHtml(x)}</span>`).join("")}
+              ${res.tabs.map(x => `<span class="ml-chip tab-ml">💊 ${escapeHtml(x)}</span>`).join("")}
             </div>` : ""}
+          ${res.highVolNote ? `<div class="ml-muted-note">${escapeHtml(res.highVolNote)}</div>` : ""}
           ${res.ageNote ? `<div class="med-age-note ${res.ageNote.level === "danger" ? "danger" : ""}">${escapeHtml(res.ageNote.text)}</div>` : ""}
           ${m.note ? `<div class="med-detail">${escapeHtml(m.note)}</div>` : ""}
         </div>`;
@@ -1990,9 +3523,14 @@
       const b = calcBolus(w);
       const h = calcHolliday(w);
       fluidBanner.className = "fluid-banner";
+      let waHint = "";
+      if ((age === "lt3m" && w > 8.5) || (age === "3to6m" && w > 12) || (age === "6to24m" && w < 5) || (age === "gt6y" && w < 12)) {
+        waHint = `<div class="weight-age-hint">⚠️ Yaş–kilo kontrolü: ${escapeHtml(AGE_LABELS[age])} için ${fmtNum(w, 1)} kg alışılmışın dışında görünüyor — kilonun doğru girildiğinden emin olun.</div>`;
+      }
       fluidBanner.innerHTML = `
         <div><strong>${fmtNum(w, 1)} kg Hızlı Acil Özet:</strong> %0.9 NaCl Yükleme: <strong>${fmtNum(b.val, 0)} mL</strong>${b.capped ? " (tavan)" : " (20 mL/kg)"}</div>
         <div>Holliday-Segar İdame: <strong>${fmtNum(h.val, 0)} mL/gün</strong> (<strong>${fmtNum(h.val / 24, 1)} mL/saat</strong>)${h.capped ? " • tavan" : ""}</div>
+        ${waHint}
       `;
     }
 
@@ -2010,7 +3548,7 @@
       if (!rawQ) return true;
       const medsText = [...(d.primaryMeds || []), ...(d.ivMeds || [])]
         .map(m => `${m.name || ""} ${m.generic || ""}`).join(" ");
-      const hay = `${d.title} ${d.subtitle} ${d.category} ${d.keywords} ${medsText}`;
+      const hay = `${d.title} ${d.subtitle} ${d.category} ${d.keywords} ${d.rashTip || ""} ${medsText}`;
       return trLower(hay).includes(qTr) || foldTr(hay).includes(qFold);
     });
 
@@ -2043,11 +3581,33 @@
           <div class="card-body">
             ${cardAge ? `<div class="card-age-alert ${cardAge.level}">${escapeHtml(cardAge.text)}</div>` : ""}
 
+            ${d.rashTip ? `
+              <div class="section">
+                <h3 class="section-title">👀 Tipik Klinik &amp; Döküntü Özelliği</h3>
+                <div class="dx-box">${escapeHtml(d.rashTip)}</div>
+              </div>` : ""}
+
+            ${d.clinicalImages && d.clinicalImages.length ? `
+              <div class="section">
+                <h3 class="section-title">📸 Klinik Görünüm (Açık Lisans • Büyütmek için dokun)</h3>
+                <div class="photo-grid">
+                  ${d.clinicalImages.map(slot => `<div class="photo-card" data-slot-key="${escapeHtml(slot.slotKey)}">${buildPhotoCardInner(slot.slotKey)}</div>`).join("")}
+                </div>
+              </div>` : ""}
+
             ${d.warnings && d.warnings.length ? `
               <div class="section">
                 <h3 class="section-title">🚨 Hızlı Değerlendirme &amp; Kırmızı Bayraklar</h3>
                 <div class="warning-box">
                   <ul>${d.warnings.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+                </div>
+              </div>` : ""}
+
+            ${d.isolation && d.isolation.length ? `
+              <div class="section">
+                <h3 class="section-title">🛡️ İzolasyon, Bildirim &amp; Okul / Kreş Dönüşü</h3>
+                <div class="iso-box">
+                  <ul>${d.isolation.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
                 </div>
               </div>` : ""}
 
@@ -2093,6 +3653,10 @@
         else openIds.add(id);
         const nowOpen = card.classList.toggle("open");
         hdr.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+        if (nowOpen) {
+          const foundD = DISEASES.find(x => x.id === id);
+          if (foundD) ensureCardPhotosLoaded(foundD);
+        }
       };
       hdr.addEventListener("click", toggleCard);
       hdr.addEventListener("keydown", (e) => {
@@ -2102,7 +3666,61 @@
         }
       });
     });
+
+    // Açık görünen kartların fotoğraflarını tembel (lazy) yükle
+    filtered.forEach(d => {
+      if ((openIds.has(d.id) || rawQ.length >= 2) && d.clinicalImages && d.clinicalImages.length) {
+        ensureCardPhotosLoaded(d);
+      }
+    });
   }
+
+  // Fotoğraf etkileşimleri (delegasyon — tek kez bağlanır)
+  containerEl.addEventListener("error", (e) => {
+    const target = e.target;
+    if (!target || target.tagName !== "IMG") return;
+    const slotKey = target.getAttribute("data-slot-img");
+    if (!slotKey) return;
+    handleBrokenSlotImage(slotKey, target.getAttribute("src") || "");
+  }, true);
+  containerEl.addEventListener("click", (e) => {
+    const target = e.target.closest("[data-action]");
+    if (!target || !containerEl.contains(target)) return;
+    const action = target.getAttribute("data-action");
+    const slotKey = target.getAttribute("data-slot");
+    if (!slotKey) return;
+    e.stopPropagation();
+    if (action === "zoom") {
+      openLightbox(slotKey);
+    } else if (action === "reveal") {
+      slotHiddenState.set(slotKey, false);
+      refreshSlotDom(slotKey);
+    } else if (action === "toggle-hide") {
+      slotHiddenState.set(slotKey, !slotHiddenState.get(slotKey));
+      refreshSlotDom(slotKey);
+    } else if (action === "prev") {
+      stepSlot(slotKey, -1);
+    } else if (action === "next") {
+      stepSlot(slotKey, 1);
+    } else if (action === "retry") {
+      loadSlotPhotos(slotKey, true);
+    }
+  });
+  containerEl.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const target = e.target.closest(".photo-stage[data-action]");
+    if (!target || !containerEl.contains(target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const action = target.getAttribute("data-action");
+    const slotKey = target.getAttribute("data-slot");
+    if (action === "reveal") {
+      slotHiddenState.set(slotKey, false);
+      refreshSlotDom(slotKey);
+    } else if (action === "zoom") {
+      openLightbox(slotKey);
+    }
+  });
 
   searchInput.addEventListener("input", renderCards);
   weightInput.addEventListener("input", () => { saveState(); renderCards(); });
