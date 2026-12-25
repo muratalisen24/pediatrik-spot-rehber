@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pediatrik Spot Rehber — Doz, mL &amp; Algoritmalar</title>
-  <meta name="description" content="Pediatrik doz, mL ölçek, döküntülü/bulaşıcı hastalıklar için açık lisanslı gerçek fotoğraf, izolasyon, yaş uyarısı ve acil algoritmalar rehberi." />
+  <meta name="description" content="Pediatrik doz, mL ölçek, açık lisanslı döküntü fotoğrafları, izolasyon, onaylı taburculuk notu ve aile bilgilendirme rehberi." />
   <meta name="theme-color" content="#2563eb" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -874,6 +874,338 @@
       font-size: 11px;
       color: #fde68a;
     }
+    /* Taburculuk Notu & Aileye Bilgi */
+    .dn-wrap {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--success-border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .dn-wrap.dn-open {
+      border-color: var(--success-border);
+    }
+    .dn-wrap.dn-has-danger {
+      border-left-color: var(--danger-border);
+    }
+    .dn-toggle {
+      width: 100%;
+      border: 0;
+      background: var(--success-bg);
+      color: var(--success-text);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .dn-wrap.dn-has-danger .dn-toggle {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .dn-toggle-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .dn-toggle-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dn-toggle-sub {
+      font-size: 11.5px;
+      opacity: 0.88;
+    }
+    .dn-count-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .dn-count-pill.complete {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+    .dn-count-pill.partial {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+    .dn-count-pill.risk {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .dn-chev {
+      font-size: 13px;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .dn-wrap.dn-open .dn-chev {
+      transform: rotate(180deg);
+    }
+    .dn-body {
+      display: none;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .dn-wrap.dn-open .dn-body {
+      display: block;
+    }
+    .dn-guard {
+      padding: 8px 10px;
+      border-radius: var(--radius-xs);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .dn-guard.danger {
+      border-left-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .dn-guard.info {
+      border-left-color: var(--info-border);
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+    .dn-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .dn-tab {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-radius: var(--radius-xs);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .dn-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .dn-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .dn-tool-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dn-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .dn-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .dn-btn-all {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+    .dn-btn-copy {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .dn-btn-copy:hover {
+      background: var(--primary-hover);
+      color: #fff;
+    }
+    .dn-btn-copy.copied {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+    .dn-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .dn-vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+    @media (max-width: 560px) {
+      .dn-vitals-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .dn-vital-field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .dn-vital-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .dn-vital-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+    .dn-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .dn-checks {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .dn-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12.5px;
+      line-height: 1.35;
+      cursor: pointer;
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .dn-check input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .dn-check.checked {
+      background: var(--success-bg);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: var(--success-text);
+    }
+    .dn-check.dn-rf.checked {
+      background: var(--info-bg);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: var(--info-text);
+    }
+    .dn-warn-inline {
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .dn-warn-inline.ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+    .dn-preview {
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .dn-family-box {
+      padding: 11px 12px;
+      border-radius: var(--radius-xs);
+      border: 1px solid rgba(8, 145, 178, 0.35);
+      border-left: 4px solid var(--iso-border);
+      background: var(--iso-bg);
+      color: var(--iso-text);
+      font-size: 12.8px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .dn-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+    }
+    .dn-copy-status {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--success-text);
+    }
+    .dn-copy-status.warn {
+      color: var(--warn-text);
+    }
+    .dn-panel {
+      display: block;
+    }
+    .dn-panel.dn-hidden {
+      display: none;
+    }
     .disclaimer {
       font-size: 11.5px;
       color: var(--text-muted);
@@ -890,7 +1222,7 @@
     <div class="top-row">
       <div class="brand">
         🩺 Pediatrik Spot Rehber
-        <span class="brand-badge">27 Başlık • Açık Lisans Foto</span>
+        <span class="brand-badge">27 Başlık • Foto + Taburculuk</span>
       </div>
       <div class="header-actions">
         <button class="btn" id="toggleAllBtn" type="button">Tümünü Aç</button>
@@ -929,12 +1261,12 @@
   <div id="ageBanner"></div>
   <div class="status-bar">
     <span id="countInfo"></span>
-    <span>Çevrimiçi görsel destekli (Wikimedia / Wikipedia) • Kilo/yaş/tema tarayıcıda saklanır</span>
+    <span>Görsel destekli • Taburculuk işaretleri ve vitaller hafızada tutulmaz</span>
   </div>
   <div id="cardsContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
 
   <div class="disclaimer">
-    Bu rehber hızlı klinik hatırlatma amaçlıdır. Tüm dozlar, mL ölçek hesapları, yaş sınırları, tavan değerler ve sıvı/ilaç protokolleri uygulama öncesinde güncel KÜB/KT ve kurum protokolleriyle doğrulanmalıdır. Adrenalin ve midazolam gibi farklı konsantrasyonlarda üretilen ampullerde mutlaka etiket kontrolü yapınız. Klinik fotoğraflar Wikimedia Commons / Wikipedia API üzerinden açık lisans kontrolüyle çevrimiçi çekilir; her görselin lisansı, sahibi ve kaynak bağlantısı altında gösterilir ve tek başına tanı koydurmaz.
+    Bu rehber hızlı klinik hatırlatma amaçlıdır. Tüm dozlar, mL ölçek hesapları, yaş sınırları, tavan değerler ve sıvı/ilaç protokolleri uygulama öncesinde güncel KÜB/KT ve kurum protokolleriyle doğrulanmalıdır. Adrenalin ve midazolam gibi farklı konsantrasyonlarda üretilen ampullerde mutlaka etiket kontrolü yapınız. Klinik fotoğraflar Wikimedia Commons / Wikipedia API üzerinden açık lisans kontrolüyle çevrimiçi çekilir; her görselin lisansı, sahibi ve kaynak bağlantısı altında gösterilir ve tek başına tanı koydurmaz. Taburculuk notu ve aile bilgi metni yalnızca fiilen değerlendirilip işaretlenen bulguları yansıtmalıdır; hasta bazlı işaretlemeler ve vitaller tarayıcıda saklanmaz.
   </div>
 </main>
 
@@ -2902,6 +3234,781 @@
     }
   ];
 
+  // Taburculuk Notu & Aileye Bilgi motoru (27 başlık)
+  // İlk aşamada "Tümünü Doğruladım" hem genel muayene hem kırmızı bayrakları kapsar.
+  // İstenirse kırmızı bayrakları tek tek işaretlemeye zorlamak için aşağıyı false yapmanız yeterlidir.
+  const ALLOW_CHECK_ALL_RED_FLAGS = true;
+
+  const DISCHARGE_NOTES = {
+    aom: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay AOM: Rutin taburculuk yerine ciddi bakteriyel enfeksiyon/sepsis dışlaması ve yatış/yakın izlem düşünün (<1 ayda seftriakson kontrendike!)." }
+        : (age === "3to6m" ? { level: "warn", text: "ℹ️ 3–6 ay AOM: Bekleme yapmadan antibiyotik başlanmalı ve yakın klinik izlem sağlanmalıdır." } : null),
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, aktif/koopere",
+        "Toksik görünüm yok, hidrasyon doğal",
+        "Otoskopik değerlendirme tamamlandı, orofarenks ve sistemik muayene olağan"
+      ],
+      redFlags: [
+        "Mastoidit bulgusu yok (kulak arkasında kızarıklık, şişlik, hassasiyet veya kulak kepçesinin öne itilmesi yok)",
+        "Meningeal irritasyon bulgusu yok (ense sertliği, bombe fontanel yok)",
+        "Fasiyal paralizi veya intrakraniyal komplikasyon bulgusu yok",
+        "Tekrarlayan kusma / oral intolerans yok, oral alım yeterli",
+        ">39°C dirençli ateş veya kontrolsüz şiddetli otalji yok"
+      ],
+      dischargeInfo: "Reçete edilen antibiyotik/ağrı kesici kullanım şekli ve dozu aileye anlatıldı. 48–72 saat içinde ateşin düşmemesi veya kulak ağrısının artması, kulak arkasında şişlik/kızarıklık, kulaktan pürülan akıntı, tekrarlayan kusma, uykuya eğilim veya genel durum bozukluğu hâlinde acil servise erken başvuru önerildi.",
+      familyInfo: "Çocuğunuzun orta kulak enfeksiyonu için muayenesi yapıldı, acil tehlike bulgusu saptanmadı.\n• Verilen ilaçları belirtilen saat ve ölçekle (antibiyotik başlandıysa süresini tamamlamaya özen göstererek) kullanın.\n• Ağrı ve ateş için önerilen ağrı kesiciyi düzenli aralıklarla verebilirsiniz; bol sıvı almasını sağlayın.\n• Acile hemen gelmeniz gereken durumlar: 2–3 gün içinde ateşin düşmemesi veya ağrının artması, kulak arkasında kızarıklık/şişlik/kulak kepçesinde öne çıkma, kulaktan iltihaplı akıntı, durmayan kusma, aşırı halsizlik/uykuya eğilim.\n• Şikâyetler gerilese bile planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    agbhs: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay bebekte ateş/farenjit tablosunda sepsis dışlanmadan rutin taburculuk yapılmamalıdır." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Hidrasyon doğal, ağızdan sıvı alımı/yutkunma rahat",
+        "Solunum sesleri doğal, boyun/sistemik muayene olağan"
+      ],
+      redFlags: [
+        "Hava yolu obstrüksiyonu bulgusu yok (stridor, salya akıntısı, trismus, oturma pozisyonu tercihi yok)",
+        "Peritonsiller / retrofarengeal apse bulgusu yok (asimetrik tonsil veya uvula deviasyonu yok)",
+        "Belirgin yutma güçlüğü veya sıvı alamama / dehidratasyon yok",
+        "Yaygın kızıl/toksik şok döküntüsü veya eklem/böbrek tutulum bulgusu yok"
+      ],
+      dischargeInfo: "Hızlı antijen/boğaz kültürü değerlendirme planı ve antibiyotik başlandıysa romatizmal ateşten korunmak için 10 günün tamamlanması gerektiği anlatıldı (antibiyotikten 12–24 saat sonra ve ateşsizse okula dönebilir). Nefes/yutma güçlüğü, salya akıntısı, tek taraflı artan boğaz şişliği, döküntü, idrar renginde koyulaşma veya 48–72 saatte düşmeyen ateşte acil erken başvuru önerildi.",
+      familyInfo: "Çocuğunuzun boğaz enfeksiyonu değerlendirildi, acil hava yolu veya apse bulgusu görülmedi.\n• Antibiyotik reçete edildiyse, şikâyetler geçse bile mutlaka 10 güne tamamlayın (bu, kalp ve eklem romatizmasından korunmak için önemlidir).\n• Ilık ve yumuşak gıdalar, bol sıvı ve önerilen ağrı kesici boğazı rahatlatır.\n• Antibiyotik başlandıktan 24 saat sonra ateş düşmüş ve çocuk iyiyse okula dönebilir.\n• Acile hemen gelmeniz gereken durumlar: Nefes almada zorluk, salya akıtma, ağzı açamama, yutamama/sıvı reddi, boyunda tek taraflı artan şişlik, yaygın döküntü veya 2–3 günde düşmeyen ateş.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    sinuzit: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay bebekte rutin sinüzit taburculuğu önerilmez; ciddi bakteriyel enfeksiyon/sepsis dışlayın." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Hidrasyon ve oral alım doğal",
+        "Göz hareketleri ve görme olağan, sistemik muayene normal"
+      ],
+      redFlags: [
+        "Orbital / preseptal selülit bulgusu yok (göz kapağında kızarıklık/şişlik, proptozis, göz hareketlerinde ağrı/kısıtlılık, çift görme yok)",
+        "İntrakraniyal komplikasyon bulgusu yok (şiddetli baş ağrısı, alın bölgesinde şişlik, kusma, ense sertliği, bilinç değişikliği yok)",
+        "Tek taraflı kötü kokulu akıntı / yabancı cisim şüphesi yok",
+        "Oral intolerans veya kontrolsüz yüksek ateş yok"
+      ],
+      dischargeInfo: "Reçete edilen antibiyotik kullanımı ve izotonik SF burun yıkama önerildi. 48–72 saatte klinik düzelme olmaması, göz çevresinde şişlik/kızarıklık, göz hareketlerinde ağrı, çift görme, şiddetli baş ağrısı, alında şişlik, kusma veya uykuya eğilim gelişirse acil servise erken başvuru önerildi.",
+      familyInfo: "Çocuğunuzun sinüzit muayenesi yapıldı, göz veya sinir sistemi komplikasyonu saptanmadı.\n• Reçete edilen antibiyotiği belirtilen süre boyunca düzenli kullanın ve günde birkaç kez serum fizyolojikle burun temizliği yapın.\n• Acile hemen gelmeniz gereken durumlar: Göz kapağında şişlik veya kızarıklık, gözü oynatırken ağrı, çift görme, alında şişlik, şiddetli baş ağrısı, tekrarlayan kusma, ense sertliği veya 2–3 günde ateş/akıntıda hiç iyileşme olmaması.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    krup: {
+      ageGuard: (age) => (age === "lt3m" || age === "3to6m")
+        ? { level: "warn", text: "⚠️ <6 ay krup/stridor: Konjenital havayolu anomalisi, yabancı cisim veya bakteriyel trakeit açısından düşük yatış eşiği!" } : null,
+      generalChecks: [
+        "Genel durumu iyi, sakin/uyanık, ajitasyon veya letarji yok",
+        "Oda havasında SpO₂ yeterli, siyanoz yok",
+        "Yardımcı solunum kası kullanımı / retraksiyon yok, oral alım doğal"
+      ],
+      redFlags: [
+        "İstirahatte stridor yok (hava yolu açık)",
+        "Salya akıntısı, yutma güçlüğü veya toksik görünüm (epiglottit şüphesi) yok",
+        "Rebound / kötüleşme yok (adrenalin nebül uygulandıysa en az 2–4 saatlik gözlem sorunsuz tamamlandı)",
+        "Siyanoz, letarji, artan ajitasyon veya hipoksi (SpO₂ <92%) yok"
+      ],
+      dischargeInfo: "Uygulanan steroid (± nebül adrenalin sonrası gözlem) yanıtı değerlendirildi; istirahat stridoru ve solunum sıkıntısı geriledi. Gece serin buhar/temiz hava, sakin tutma ve bol sıvı önerildi. İstirahatte hırıltılı nefes alma (stridor), göğüs/boyun çekilmeleri, dudaklarda morarma, salya akıntısı, huzursuzluk/uykuya eğilim veya sıvı alamama durumunda acil servise derhal başvuru önerildi.",
+      familyInfo: "Çocuğunuzun havayolu ödemi (krup) tedavi sonrası rahatladı; dinlenme hâlinde nefes darlığı bulunmuyor.\n• Çocuğunuzu sakin tutun, bol sıvı verin; öksürük artarsa pencereden serin gece havası solutmak veya buharlı banyoda kısa süre oturmak rahatlatabilir.\n• Acile hemen gelmeniz gereken durumlar: Dinlenirken bile ötme/hırıltılı nefes alma, nefes alırken boyun/kaburga aralarında içeri çekilme, dudaklarda morarma, salya akıtma, aşırı huzursuzluk veya uykuya eğilim.\n• Şikâyetler gerilese bile önerilen poliklinik kontrol randevusuna gelmeniz uygundur."
+    },
+    astim: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "warn", text: "⚠️ <3 ay bebekte ilk hırıltıda astımdan önce bronşiolit/konjenital nedenleri değerlendirin; düşük yatış eşiği!" } : null,
+      generalChecks: [
+        "Genel durumu iyi, tam cümle kurabiliyor/yaşına uygun sesleniyor, letarji yok",
+        "Oda havasında SpO₂ ≥94% / yeterli, siyanoz yok",
+        "Yardımcı solunum kası kullanımı / retraksiyon yok, hava girişi bilateral eşit"
+      ],
+      redFlags: [
+        "Sessiz akciğer veya konuşamama / nefes açlığı yok",
+        "Sık bronkodilatatör ihtiyacı (<2–3 saatte bir) veya ilk tedaviye yanıtsızlık yok",
+        "Yorulma bulgusu, bilinç değişikliği veya oral/sıvı alamama yok",
+        "Taburculuk öncesi gözlemde solunum sıkıntısında tekrar kötüleşme yok"
+      ],
+      dischargeInfo: "İnhaler + spacer (hazne) kullanım tekniği ve yazılı astım/atak kurtarma planı (sistemik steroid verildiyse kullanım süresi) aileyle gözden geçirildi. Sık nefes alma, göğüs çekilmesi, konuşmada zorlanma, kurtarıcı ilaca rağmen 2–3 saatten kısa sürede tekrarlayan sıkışma, morarma veya uykuya eğilim hâlinde acil servise derhal başvuru önerildi.",
+      familyInfo: "Çocuğunuzun nefes darlığı/hırıltısı tedaviyle kontrol altına alındı.\n• İnhaler (fısfıs) ilacınızı mutlaka hazne (spacer) ile ve tarif edilen saatlerde kullanın; steroid verildiyse doktorun yazdığı gün kadar devam edin.\n• Duman, parfüm ve keskin kokulardan uzak tutun.\n• Acile hemen gelmeniz gereken durumlar: İlaca rağmen 2–3 saat içinde tekrar sıkışma, konuşamama/kesik kesik ağlama, göğüs ve kaburga aralarında çekilme, dudaklarda morarma, aşırı halsizlik.\n• Düzenli takip ve kontrol için poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    bronsiolit: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay bronşiolit: Apne ve solunum yorulması riski yüksektir — taburculuk yerine yatış / yakın gözlem öncelikle değerlendirilmelidir!" } : null,
+      generalChecks: [
+        "Genel durumu iyi, uyanık, canlı, toksik görünüm yok",
+        "Oda havasında SpO₂ ≥92%, siyanoz yok",
+        "Beslenmesi ve ıslak bez sayısı/hidrasyonu yeterli, takipne >60/dk değil"
+      ],
+      redFlags: [
+        "Apne öyküsü veya gözlenen apne yok",
+        "Burun kanadı solunumu, inleme veya belirgin retraksiyon/yorulma bulgusu yok",
+        "Prematürite (<35 hf), ağır KAH/BPD veya immün yetmezlik gibi yüksek riskli kontrolsüz komorbidite yok",
+        "Dehidratasyon, beslenme reddi veya hipoksi (SpO₂ <90–92%) yok"
+      ],
+      dischargeInfo: "Bronşiolitin viral olduğu; temel tedavinin beslenme öncesi serum fizyolojik + nazal aspirasyon ve az-sık beslenme olduğu anlatıldı (rutin bronkodilatatör/steroid/antibiyotik gerekmediği belirtildi). Hızlı nefes alma (>60/dk), göğüs çekilmesi, nefes durması (apne), morarma, emme/beslenme azalması veya 6–8 saattir ıslak bez olmaması durumunda acil servise derhal başvuru önerildi.",
+      familyInfo: "Bronşiolit genellikle virüslerin yaptığı, antibiyotik gerektirmeyen ve destekle iyileşen bir hastalıktır.\n• Beslenme ve uyku öncesi burnunu serum fizyolojikle yıkayıp nazikçe temizleyin.\n• Yorulmaması için az ve sık besleyin; sigara dumanından kesinlikle uzak tutun.\n• Acile hemen gelmeniz gereken durumlar: Hızlı veya zor nefes alma, kaburgalarda/karında çekilme, inleme, nefes durması, dudakta morarma, emmenin/beslenmenin belirgin azalması, bezinin 6–8 saat kuru kalması.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    pnomoni: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay pnömoni şüphesi: Rutin taburculuk uygun değildir — yatış, sepsis çalışması ve IV tedavi gerekir!" }
+        : (age === "3to6m" ? { level: "warn", text: "⚠️ 3–6 ay pnömoni: Yatış eşiği düşüktür; taburculuk öncesi klinik/SpO₂ stabilitesini ve yakın kontrol imkânını doğrulayın." } : null),
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Oda havasında SpO₂ ≥92–94%, siyanoz yok",
+        "Oral alım/hidrasyon yeterli, akciğer sesleri değerlendirildi"
+      ],
+      redFlags: [
+        "Ciddi takipne, burun kanadı solunumu, inleme veya belirgin retraksiyon yok",
+        "Hipoksi (SpO₂ <92%) yok",
+        "Oral alamama, tekrarlayan kusma veya dehidratasyon yok",
+        "Plevral efüzyon / ampiyem / komplike pnömoni bulgusu (asimetrik solunum sesi azalması, dirençli toksik tablo) yok"
+      ],
+      dischargeInfo: "Reçete edilen antibiyotiğin dozu, süresi ve bol sıvı/ateş düşürücü desteği anlatıldı. 48–72 saat içinde ateşin düşmemesi ve nefes hızının gerilememesi, nefes darlığı/çekilme, morarma, oral alamama, kusma, göğüs/yan ağrısı veya halsizlik artışı durumunda acil servise erken başvuru önerildi.",
+      familyInfo: "Çocuğunuzun akciğer enfeksiyonu (zatürre) ayaktan tedaviye uygun bulundu.\n• Reçete edilen antibiyotiği saatinde ve tüm günler boyunca eksiksiz verin; öksürük şurubu yerine bol sıvı ve burun temizliği önerilir.\n• Acile hemen gelmeniz gereken durumlar: 2–3 gün içinde ateşin düşmemesi, nefesin hızlanması veya zorlanması, kaburga aralarında çekilme, dudakta morarma, göğüs/yan ağrısı, sıvı alamama/kusma, aşırı halsizlik.\n• 48–72 saatlik takip dâhil planlanan poliklinik kontrol randevusuna mutlaka gelmeniz önerilir."
+    },
+    age: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay AGE: Ağır dehidratasyon ve invaziv enfeksiyon riski yüksektir; ondansetron rutin önerilmez — yatış/yakın gözlem düşünün!" } : null,
+      generalChecks: [
+        "Genel durumu iyi, aktif/canlı, toksik görünüm yok",
+        "Kapiller dolum <2 sn, mukozalar nemli, gözyaşı mevcut, göz küreleri çökük değil",
+        "Turgor-tonus doğal, batın yumuşak, defans/rebaund yok"
+      ],
+      redFlags: [
+        "Oral alım mevcut ve yeterli (klinikte/öyküde tolere edebiliyor)",
+        "Durdurulamayan veya safralı (yeşil/sarı-koyu) kusma yok",
+        "Kanlı dışkılama yok",
+        "Şiddetli veya lokalize karın ağrısı yok",
+        "Letarji, ağır dehidratasyon bulgusu veya anüri/belirgin idrar azalması yok"
+      ],
+      dischargeInfo: "Aileye ORS ve az-sık sıvı desteği, her sulu dışkı sonrası ek sıvı alımı (+10 mL/kg, tavan 240 mL) ve yaşına uygun beslenmeye devam edilmesi anlatıldı (şekerli/gazlı içeceklerden kaçınma). Sıvı alamama/durdurulamayan kusma, safralı kusma, kanlı ishal, 6–8 saattir idrar yapamama, gözyaşsız ağlama, aşırı halsizlik/uykuya eğilim, şiddetli karın ağrısı veya düşmeyen yüksek ateş hâlinde acil servise tekrar başvuru önerildi.",
+      familyInfo: "Çocuğunuzun şu an ağızdan sıvı alımı yeterli ve ağır sıvı kaybı bulgusu yok.\n• İshal/kusmada en önemli tedavi sıvı takviyesidir: ORS veya su/ayranı küçük yudumlarla ve sık sık verin (bir anda çok içirmek kusmayı tetikler). Her sulu kakadan sonra ekstra sıvı ekleyin.\n• Yaşına uygun hafif beslenmeyi sürdürün; gazlı içecek ve hazır meyve suyundan kaçının. Elleri sık yıkayın.\n• Acile hemen gelmeniz gereken durumlar: Hiç sıvı tutamama/sürekli kusma, yeşil renkli kusma, kanlı kaka, şiddetli karın ağrısı, 6–8 saat idrar yapmama/bezinin kuru kalması, gözyaşsız ağlama, aşırı uyku hâli.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    iye: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay ateşli İYE: Rutin taburculuk yapılmaz! Sepsis dışlama, yatış ve IV tedavi gerekir (<1 ayda seftriakson kontrendike!)." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Hidrasyon ve oral alım doğal, kusma yok",
+        "Batın/KVAH ve sistemik muayene olağan"
+      ],
+      redFlags: [
+        "İdrar kültürü antibiyotik öncesi uygun yöntemle alındı/planlandı",
+        "Ürosepsis / toksik görünüm veya >39°C dirençli ateş yok",
+        "Persistan kusma veya oral alamama / dehidratasyon yok",
+        "Belirgin yan/sırt ağrısı (piyelonefrit) veya kontrolsüz üriner anomali bulgusu yok"
+      ],
+      dischargeInfo: "İdrar kültürü sonucu çıktığında antibiyotiğin duyarlılığa göre gözden geçirileceği ve tedavinin belirtilen süre (ateşli İYE'de genelde 7–14 gün) düzenli sürdürülmesi gerektiği anlatıldı. Bol sıvı ve hijyen önerildi. 48 saatte ateşin düşmemesi, kusma/sıvı alamama, bel/yan ağrısı, titreme, kötü kokulu/kanlı idrar veya genel durum bozukluğunda acil erken başvuru önerildi.",
+      familyInfo: "Çocuğunuzun idrar yolu enfeksiyonu için tedavisi düzenlendi.\n• Antibiyotiği belirtilen saat ve gün sayısınca eksiksiz kullanın; bol su/sıvı içmesini ve idrarını tutmamasını sağlayın.\n• Alınan idrar kültürü sonucuna göre doktorunuz tedaviyi güncelleyebilir.\n• Acile hemen gelmeniz gereken durumlar: 2 gün içinde ateşin düşmemesi, titreme, kusma/ilaç veya sıvı alamama, bel/yan ağrısı, kanlı idrar veya aşırı halsizlik.\n• Kültür takibi ve kontrol için poliklinik kontrol randevusuna mutlaka gelmeniz önerilir."
+    },
+    anafilaksi: {
+      ageGuard: () => ({ level: "warn", text: "⚠️ Anafilaksi: Taburculuk yalnızca stabilizasyon sonrası EN AZ 4–8 saatlik bifazik reaksiyon gözlemi tamamlandığında yapılmalıdır!" }),
+      generalChecks: [
+        "Stabilizasyon sonrası en az 4–8 saatlik gözlem tamamlandı, bifazik reaksiyon gelişmedi",
+        "Genel durumu iyi, bilinci açık, hemodinamik bulgular stabil",
+        "Solunum sesleri doğal, SpO₂ ≥94%, cilt/mukoza bulguları geriledi"
+      ],
+      redFlags: [
+        "Tekrarlayan adrenalin gereksinimi yok",
+        "Persistan hipotansiyon, baş dönmesi veya senkop yok",
+        "Bronkospazm, hırıltı, ses kısıklığı veya öksürük yok",
+        "Üst havayolu ödemi / dil-dudak-boğaz şişliği veya devam eden kusma/karın ağrısı yok"
+      ],
+      dischargeInfo: "Bifazik (geç) reaksiyon riski anlatıldı. Adrenalin oto-enjektörü reçetelenmesi/kullanım eğitimi ve şüpheli alerjenden kesin kaçınma önerildi; Çocuk Alerji / İmmünoloji yönlendirmesi yapıldı. Herhangi bir cilt kabarıklığına ek olarak nefes darlığı, hırıltı, ses kısıklığı, yutma güçlüğü, şişlik, kusma veya baş dönmesi gelişirse derhal oto-enjektör uygulanıp 112 / acil servise başvurulması anlatıldı.",
+      familyInfo: "Çocuğunuz ağır alerjik reaksiyon (anafilaksi) nedeniyle acilde gözlemlendi ve şu an tamamen stabil.\n• Reaksiyon 24–72 saat içinde tekrarlayabilir (geç/ikinci dalga). Şüpheli alerjenden kesinlikle uzak durun.\n• Adrenalin oto-enjektörü reçete edildiyse her zaman yanınızda taşıyın ve nasıl uygulanacağını öğrenin.\n• Acile / 112'ye HEMEN başvurmanız gereken durumlar: Kaşıntı/kabarıklıkla birlikte nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğazda şişlik, tekrarlayan kusma, bayılma hissi.\n• Çocuk Alerji ve poliklinik kontrol randevusuna mutlaka gelmeniz önerilir."
+    },
+    fk: {
+      ageGuard: (age) => (age === "lt3m" || age === "3to6m" || age === "gt6y")
+        ? { level: "danger", text: "⚠️ Tipik basit FK 6 ay – 5 yaş arasındadır! Bu yaş grubunda MSS enfeksiyonu, metabolik/elektrolit bozukluğu veya epilepsi dışlanmadan rutin basit FK taburculuğu yapılmamalıdır." }
+        : { level: "info", text: "ℹ️ Yalnızca BASİT febril konvülsiyon kriterleri (jeneralize, <15 dk, 24 sa içinde tek nöbet, postiktal tam düzelme) doğrulandığında taburculuk uygundur." },
+      generalChecks: [
+        "Postiktal dönem geçti; bilinci açık, yaşına uygun etkileşimli, toksik görünüm yok",
+        "Nörolojik muayene olağan, fokal defisit yok",
+        "Ateş odağı değerlendirildi, parmak ucu KŞ ölçümü/hipoglisemi dışlaması yapıldı"
+      ],
+      redFlags: [
+        "Fokal başlangıç veya asimetrik kasılma yok (jeneralize nöbet)",
+        "Nöbet süresi <15 dakika (uzamış nöbet / status yok)",
+        "Son 24 saat içinde tek nöbet (tekrar yok)",
+        "Meningeal irritasyon / ensefalit bulgusu yok (ense sertliği, bombe fontanel, peteşi/purpura, uzamış letarji yok)",
+        "Aşıları eksik (Hib/pnömokok) veya antibiyotik altında gizli menenjit riski kontrol edildi"
+      ],
+      dischargeInfo: "Basit febril konvülsiyonun iyi huylu seyri, ateş düşürücülerin nöbet tekrarını önlemediği (yalnızca konfor amaçlı olduğu) ve nöbet sırasında güvenli ilk yardım (yan yatırma, ağıza cisim sokmama, saat tutma, >5 dk sürerse 112) aileye ayrıntılı anlatıldı. Tekrarlayan nöbet, >5 dk süren nöbet, fokal kasılma, uyanamama/aşırı uykuya eğilim, ense sertliği veya mor döküntüde acil servise derhal başvuru önerildi.",
+      familyInfo: "Basit ateşli havale (febril konvülsiyon) 6 ay–5 yaş arası çocuklarda görülebilen ve genellikle kalıcı hasar bırakmayan bir durumdur.\n• Ateş düşürücüler çocuğunuzun rahatlamasını sağlar ancak havalenin tekrarını kesin olarak önlemez.\n• Tekrar nöbet olursa panik yapmayın: Çocuğu sert/güvenli bir zeminde yan yatırın, ağzına asla bir şey sokmayın veya çenesini açmaya çalışmayın, saat tutun.\n• 112'yi / acili HEMEN aramanız gereken durumlar: Nöbet 5 dakikadan uzun sürerse, aynı gün içinde tekrarlarsa, tek taraflı kasılırsa, nöbet sonrası çocuk uyanıp normal hâline dönmezse, ense sertliği veya basmakla solmayan mor döküntü çıkarsa.\n• Ateş odağı takibi ve değerlendirme için poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    ates: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay ve ≥38°C ateş: Sadece ateş düşürücü verip eve göndermek GÜVENLİ DEĞİLDİR! (<1 ay mutlak yatış + tam sepsis çalışması; 1–3 ay ileri değerlendirme gerekir.)" }
+        : (age === "3to6m" ? { level: "warn", text: "ℹ️ 3–6 ay ateş: İbuprofen önerilmez (ilk tercih parasetamol). Toksik görünüm ve odak dışı ateşte yakın izlem gerekir." } : null),
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, canlı/etkileşimli, toksik görünüm yok",
+        "Hidrasyon ve oral alım doğal, kapiller dolum <2 sn",
+        "Odağı araştırmaya yönelik tam sistemik muayene olağan"
+      ],
+      redFlags: [
+        "<3 ay ve ≥38°C yüksek riskli ateş durumu yok / ileri değerlendirme tamamlandı",
+        "Bilinç değişikliği, letarji, durdurulamayan tiz ağlama veya konvülsiyon yok",
+        "Peteşi / purpura (basmakla solmayan) döküntü yok",
+        "Meningeal irritasyon / ense sertliği / bombe fontanel yok",
+        "Belirgin solunum sıkıntısı veya ağır dehidratasyon bulgusu yok"
+      ],
+      dischargeInfo: "Ateşin derecesinden çok çocuğun genel durumunun önemli olduğu ve uygun ateş düşürücü doz/aralıkları (≥6 ay değilse ibuprofen verilmeyeceği; suçiçeğinde ibuprofen/aspirin kullanılmayacağı) anlatıldı. Bol sıvı, ince giydirme ve ılık ortam önerildi. Basmakla solmayan mor döküntü, ense sertliği, havale, uykuya eğilim, nefes darlığı, sıvı alamama veya 3 günden uzun süren/genel durumu bozan ateşte acil erken başvuru önerildi.",
+      familyInfo: "Çocuğunuzun ateş muayenesinde acil tehlike bulgusu saptanmadı.\n• Ateşin kaç derece olduğundan çok çocuğun keyfi, sıvı alımı ve nefes alması önemlidir. Ateş düşürücüleri önerilen kiloya göre doğru saat aralığında verin (6 ay altında ibuprofen vermeyin).\n• İnce giydirin, odayı serin tutun ve bol sıvı içirin; buzlu/alkollü/sirkeli kompres yapmayın.\n• Acile hemen gelmeniz gereken durumlar: Vücutta bastırmakla solmayan kırmızı-mor benekler, boyun sertliği, havale, uyandırmada zorluk, nefes darlığı, hiç sıvı alamama veya 3 günü aşan ateş.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    impetigo: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "warn", text: "⚠️ <3 ay bebekte yaygın/büllöz cilt enfeksiyonu veya ateş eşlik ediyorsa yatış ve sistemik tedavi değerlendirin." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Ateş/sistemik semptom eşlik etmiyor",
+        "Lezyonların sınırları değerlendirildi ve işaretlendi/takip edildi"
+      ],
+      redFlags: [
+        "Hızla yayılan kızarıklık, ısı artışı, lenfanjit veya derin selülit bulgusu yok",
+        "Nekrotizan fasiit şüphesi / orantısız şiddetli ağrı yok",
+        "Ateş veya sistemik toksisite bulgusu yok",
+        "Yaygın büllöz tutulum veya göz/ağız çevresi riskli yayılım yok"
+      ],
+      dischargeInfo: "Kabukların ılık suyla nazikçe temizlenerek topikal kremin uygulanması (veya reçete edildiyse oral antibiyotiğin düzenli kullanımı), el hijyeni ve havlu/yastık kılıfının ayrılması anlatıldı. Kızarıklığın hızla yayılması, şişlik/ısı/ağrı artışı, ateş, titreme veya genel durum bozukluğunda acil erken başvuru önerildi.",
+      familyInfo: "Çocuğunuzdaki yüzeyel cilt enfeksiyonu (impetigo) bulaşıcıdır ancak doğru bakımla hızlı iyileşir.\n• Kabukları ılık suyla yumuşatarak nazikçe temizleyin ve reçete edilen kremi (yazıldıysa şurubu) tarif edildiği gibi uygulayın.\n• Tırnakları kısa kesin, yaraları kaşıtmayın; havlu ve nevresimleri diğer aile bireylerinden ayırın ve elleri sık yıkayın.\n• Acile hemen gelmeniz gereken durumlar: Kızarıklığın hızla büyümesi, aşırı şişlik/ısı artışı/şiddetli ağrı, yüksek ateş veya halsizlik.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    pisik: {
+      ageGuard: null,
+      generalChecks: [
+        "Genel durumu iyi, aktif/huzurlu, toksik görünüm yok",
+        "Ateş ve sistemik enfeksiyon bulgusu yok",
+        "Perianal/bez bölgesi lezyonları değerlendirildi"
+      ],
+      redFlags: [
+        "Hızla yayılan selülit, apse veya nekrotizan/ağır ülseratif lezyon yok",
+        "Ateş veya sistemik toksisite bulgusu yok",
+        "Kontrolsüz pürülan/bal rengi kabuklu bakteriyel süperinfeksiyon yok (varsa tedavisi düzenlendi)",
+        "Mantar/Candida uydu lezyonları değerlendirildi (varsa antifungal eklendi)"
+      ],
+      dischargeInfo: "Sık bez değişimi, havalandırma, ılık suyla temizlik (alkollü/parfümlü ıslak mendilden kaçınma) ve her bez değişiminde bariyer krem (mantar şüphesi varsa önce antifungal ince tabaka + üzerine bariyer krem) kullanımı anlatıldı. Ateş, hızla yayılan kızarıklık/şişlik, iltihaplı kabuklanma/akıntı, ağrılı ülserler veya 5–7 günde düzelmeme durumunda tekrar başvuru önerildi.",
+      familyInfo: "Bez bölgesindeki kızarıklık (pişik) düzenli bakımla birkaç gün içinde belirgin düzelir.\n• Bezi sık değiştirin, her seferinde ılık suyla temizleyip kuruladıktan sonra kısa süre açık havalandırın. Parfümlü/alkollü ıslak mendil kullanmayın.\n• Reçete edilen koruyucu kremi her bez değişiminde kalın tabaka hâlinde sürün (mantar kremi verildiyse önce ince tabaka kremi, üzerine koruyucu kremi uygulayın).\n• Acile/doktora başvurmanız gereken durumlar: Ateş çıkması, kızarıklığın hızla yayılması/şişmesi, iltihaplı akıntı/sarı kabuklanma, derin yaralar veya 5–7 günde düzelme olmaması.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    konstipasyon: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "warn", text: "⚠️ <3 ay bebekte gerçek kabızlık nadirdir; mekonyum gecikmesi, büyüme geriliği veya Hirschsprung kırmızı bayraklarını dikkatle sorgulayın." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Batın muayenesi doğal, şiddetli distansiyon veya defans/rebaund yok",
+        "Büyüme/beslenme öyküsü değerlendirildi"
+      ],
+      redFlags: [
+        "Yenidoğanda >48 saat mekonyum gecikmesi öyküsü yok",
+        "Safralı kusma, ileus/obstrüksiyon bulgusu veya belirgin karın distansiyonu yok",
+        "Anal fissür dışı kanlı dışkılama veya kilo kaybı/büyüme geriliği yok",
+        "Lumbosakral gamze/tüylenme (spinal anomali şüphesi) veya alt ekstremitede nörolojik bulgu yok"
+      ],
+      dischargeInfo: "Varsa boşaltım sonrası idame yumuşatıcı tedavinin (en az 2 ay düzenli kullanım, erken kesmeme), lifli beslenme, yeterli su alımı ve düzenli tuvalet rutininin önemi anlatıldı. Şiddetli karın ağrısı/şişlik, safralı veya tekrarlayan kusma, kanlı dışkılama, idrar kaçırma veya kilo alamama hâlinde erken başvuru önerildi.",
+      familyInfo: "Çocuklarda kabızlık tedavisinde bağırsağın yeniden düzenli çalışması zaman alır.\n• Verilen dışkı yumuşatıcı şurubu/tozu doktorun belirttiği şekilde düzenli kullanın; kaka düzelince hemen kesmeyin (erken kesmek kabızlığın geri dönmesine yol açar).\n• Günlük bol su, meyve/sebze/lifli gıdalar verin ve yemeklerden sonra kısa, stressiz tuvalet rutini oluşturun.\n• Acile hemen gelmeniz gereken durumlar: Şiddetli karın ağrısı veya aşırı şişkinlik, yeşil/tekrarlayan kusma, bol kanlı kaka veya çocuğun genel durumunun bozulması.\n• İdame tedavisi ayarı için planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    konjonktivit: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <28 gün yenidoğanda pürülan akıntıda gonokoksik/klamidyaya bağlı yatış ve sistemik tedavi riski vardır; rutin damla verip taburcu etmeyin!" } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Göz hareketleri tüm yönlerde serbest ve ağrısız",
+        "Görme/pupilla ve kapak değerlendirmesi olağan"
+      ],
+      redFlags: [
+        "Orbital / preseptal selülit bulgusu yok (proptozis, kapakta belirgin şişlik/kızarıklık, göz hareketlerinde kısıtlılık/ağrı, çift görme yok)",
+        "Şiddetli göz ağrısı, belirgin fotofobi veya görme azalması yok",
+        "Korneal bulanıklık veya pupilla asimetrisi yok",
+        "Yenidoğan (<28 gün) pürülan konjonktiviti değil"
+      ],
+      dischargeInfo: "Göz damlası kullanım şekli, kabukların temiz suyla nazikçe silinmesi, el hijyeni ve havlu/yastık ayrımı anlatıldı (kontakt lens varsa iyileşene dek takılmamalı). Göz kapağında hızla artan şişlik/kızarıklık, göz hareketlerinde ağrı, şiddetli ağrı, ışığa hassasiyet, görme bulanıklığı/azalması veya 2–3 günde iyileşmeme hâlinde acil/Göz değerlendirmesi için erken başvuru önerildi.",
+      familyInfo: "Göz kızarıklığı/çapaklanması bulaşıcı olabilir ancak hijyen ve doğru damlayla kısa sürede düzelir.\n• Önerilen damlayı elinizi yıkayıp temiz bir bezle çapakları nazikçe sildikten sonra uygulayın (damla ucunu göze değdirmeyin).\n• Havlu ve yastık kılıfını ayırın; çocuğunuzun gözünü ovalamasını önleyin ve elleri sık yıkayın.\n• Acile hemen gelmeniz gereken durumlar: Göz kapağında hızla şişme/kızarma, gözü oynatırken ağrı, şiddetli göz ağrısı, ışığa bakamama, görmede bulanıklık veya 2–3 günde hiç düzelmeme.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    urtiker: {
+      ageGuard: (age) => (age === "lt3m" || age === "3to6m")
+        ? { level: "warn", text: "ℹ️ <6 ay ürtiker: Antihistaminik seçimi/dozu KÜB ve hekim değerlendirmesiyle teyit edilmelidir." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, hemodinamik bulgular stabil",
+        "Solunum sesleri doğal, SpO₂ ≥94%, ses kısıklığı/stridor yok",
+        "Döküntü izole ürtiker niteliğinde, anjiyoödem yok"
+      ],
+      redFlags: [
+        "Anafilaksi bulgusu yok (≥2 sistem tutulumu yok)",
+        "Solunum sıkıntısı, hırıltı, öksürük veya ses kısıklığı yok",
+        "Dil, dudak, göz kapağı içi veya boğazda şişlik (anjiyoödem) yok",
+        "Tekrarlayan kusma, şiddetli karın ağrısı, baş dönmesi veya hipotansiyon yok"
+      ],
+      dischargeInfo: "İzole ürtiker için reçete edilen 2. kuşak antihistaminik kullanımı ve olası tetikleyicilerden (yeni ilaç/gıda/ısı vb.) kaçınma anlatıldı. Kabarıklıklara ek olarak nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğazda şişme, kusma, karın ağrısı veya baş dönmesi gelişirse bunun anafilaksi olabileceği ve derhal 112 / acil servise başvurulması gerektiği vurgulandı.",
+      familyInfo: "Çocuğunuzdaki döküntü izole kurdeşen (ürtiker) olarak değerlendirildi; solunum veya ağır alerji bulgusu saptanmadı.\n• Verilen alerji ilacını düzenli kullanın; serin/ılık duş ve pamuklu bol giysiler kaşıntıyı azaltır.\n• Şüpheli bir gıda, ilaç veya temas etkeni varsa not alın ve kaçının.\n• 112'ye / acile HEMEN başvurmanız gereken durumlar: Nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğazda şişme, kusma, karın ağrısı, baş dönmesi veya bayılma hissi.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    kilkurdu: {
+      ageGuard: (age) => (age === "lt3m" || age === "3to6m" || age === "6to24m")
+        ? { level: "warn", text: "ℹ️ <2 yaş: Pirantel/albendazol seçimi ve dozu güncel KÜB/uzman önerisiyle doğrulanmalıdır." } : null,
+      generalChecks: [
+        "Genel durumu iyi, aktif, toksik görünüm yok",
+        "Batın muayenesi doğal, sistemik semptom yok"
+      ],
+      redFlags: [
+        "Şiddetli karın ağrısı, safralı kusma veya kanlı dışkılama yok",
+        "Ateş, kilo kaybı veya belirgin dehidratasyon bulgusu yok",
+        "Tüm ev halkının aynı gün tedavisi ve 14. gün 2. doz hatırlatması planlandı"
+      ],
+      dischargeInfo: "Tekrarlayan bulaşı önlemek için tüm ev halkının aynı gün tedavi edilmesi ve 14. gün 2. dozun mutlaka tekrarlanması gerektiği vurgulandı. Sabah duşu, kısa tırnak, el yıkama ve iç çamaşırı/çarşafların sıcak suda yıkanması anlatıldı. İnatçı kaşıntı, şiddetli karın ağrısı, ateş veya tekrarlayan enfeksiyonda kontrol önerildi.",
+      familyInfo: "Kıl kurdu tedavisi kolaydır ancak tekrar bulaşı önlemek için iki kural çok önemlidir:\n• Evde yaşayan herkesin (şikâyeti olmasa bile) aynı gün ilaç alması gerekir.\n• Yumurtalar ilaca dirençli olduğundan 14 gün (2 hafta) sonra 2. dozu mutlaka tekrarlayın.\n• Tırnakları kısa kesin, sabahları duş aldırın, iç çamaşırlarını ve çarşafları sıcak suda yıkayın; elleri yemekten önce ve tuvaletten sonra yıkayın.\n• Şikâyetler sürerse veya karın ağrısı/ateş eklenirse planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    kolik: {
+      ageGuard: (age) => (age === "2to6y" || age === "gt6y")
+        ? { level: "info", text: "ℹ️ İnfantil kolik bebeklik (0–4 ay) tablosudur. >2 yaş karın ağrısında organik nedenleri dışladığınızdan emin olun." } : null,
+      generalChecks: [
+        "Genel durumu iyi (ağlama atağı dışında canlı/sakin), toksik görünüm yok",
+        "Kilo alımı/büyüme ve hidrasyon doğal",
+        "Batın yumuşak, organomegali/kitle/distansiyon yok, kasık fıtığı açıklıkları doğal"
+      ],
+      redFlags: [
+        "Ateş (≥38°C) yok",
+        "Safralı kusma, kanlı dışkı veya persistan kusma yok",
+        "İdrar yaparken ağlama, belirgin karın sertliği/distansiyon veya letarji yok",
+        "Boğulmuş kasık fıtığı, invajinasyon şüphesi veya parmak/ayak parmağında saç turnikesi yok"
+      ],
+      dischargeInfo: "İnfantil koliğin iyi huylu olduğu ve genelde 3–4. ayda kendiliğinden gerilediği anlatıldı; sakinleştirme teknikleri (kundağa alma, beyaz gürültü, ılık karın masajı, gaz çıkarma) paylaşıldı ve ebeveyn yorgunluğunda güvenli bebek bırakma hatırlatıldı (asla sarsmama!). Ateş (≥38°C), yeşil/sürekli kusma, kanlı kaka, fıtık şişliği, emme reddi veya susturulamayan ani başlangıçlı ağlamada acil servise erken başvuru önerildi.",
+      familyInfo: "Bebeğinizin muayenesi normal; ciddi bir hastalık veya acil neden saptanmadı. Gaz sancısı (kolik) genellikle 3–4. ayda kendiliğinden düzelir.\n• Atak sırasında bebeğinizi kucaklayıp ritmik sallama, ılık karın masajı, beyaz gürültü ve gaz çıkarma deneyebilirsiniz. Çok bunaldığınızda bebeği güvenli bir beşiğe yatırıp birkaç dakika soluklanın (bebeği asla sarsmayın!).\n• Acile hemen gelmeniz gereken durumlar: Ateş (38°C ve üzeri), yeşil renkli veya durmayan kusma, kanlı kaka, kasıkta sert şişlik, emmeme/aşırı uyku hâli veya hiç susturulamayan ani şiddetli ağlama.\n• Büyüme ve takip için planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    besinci: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "warn", text: "⚠️ <3 ay ateşli bebekte 5. hastalık tanısı koymadan önce ciddi bakteriyel enfeksiyon/sepsis dışlanmalıdır." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Renk/perfüzyon doğal, solukluk/taşikardi yok",
+        "Döküntü ve sistemik muayene değerlendirildi, hidrasyon doğal"
+      ],
+      redFlags: [
+        "Bilinen kronik hemolitik anemi (orak hücreli anemi, sferositoz, talasemi) / aplastik kriz bulgusu (ani solukluk, taşikardi, halsizlik) yok",
+        "İmmün yetmezlik veya ağır anemi öyküsü yok",
+        "Miyokardit/kalp yetmezliği bulgusu yok",
+        "Ev içi/yakın çevrede gebe teması sorgulandı ve gerekirse kadın-doğuma yönlendirildi"
+      ],
+      dischargeInfo: "Parvovirüs B19 enfeksiyonunun sağlıklı çocuklarda kendini sınırladığı ve döküntü çıktığında bulaştırıcılığın büyük ölçüde bittiği anlatıldı (genellikle okul/kreş izolasyonu gerekmez). Sıcak banyo/güneşle döküntünün geçici belirginleşebileceği belirtildi. Ani solukluk, halsizlik/çarpıntı, dirençli yüksek ateş, şiddetli eklem şişliği veya genel durum bozukluğunda erken başvuru önerildi (ailede gebe/hemolitik anemi hastası varsa bildirilmesi vurgulandı).",
+      familyInfo: "5. hastalık genellikle hafif seyreden ve kendiliğinden geçen bir virüs enfeksiyonudur.\n• Döküntü çıktığında bulaştırıcılık büyük ölçüde bitmiştir; çocuğunuz iyiyse okula/kreşe gidebilir. Sıcak banyo veya güneş sonrası yanak/vücut kızarıklığı geçici olarak tekrar artabilir.\n• Çevrenizde hamile bir yakınınız veya kan hastalığı (orak hücreli anemi, talasemi vb.) olan biri varsa doktoruna bilgi vermesini söyleyin.\n• Acile hemen gelmeniz gereken durumlar: Ani solukluk, nefes darlığı/çarpıntı, aşırı halsizlik, düşmeyen ateş veya şiddetli eklem şişliği.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    altinci: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay yüksek ateş: 6. hastalık tanısıyla rutin taburculuk uygun değildir — acil sepsis dışlaması ve yatış/ileri değerlendirme gerekir!" } : null,
+      generalChecks: [
+        "Genel durumu iyi, canlı/aktif, toksik görünüm yok",
+        "Hidrasyon ve oral alım yeterli",
+        "Döküntü basmakla soluyor, peteşi/purpura yok, sistemik muayene olağan"
+      ],
+      redFlags: [
+        "Febril konvülsiyon veya nörolojik bulgu (ense sertliği, bombe fontanel, uzamış letarji) yok",
+        "Basmakla solmayan döküntü (peteşi/purpura) yok",
+        "Odak dışı ateşli bebekte İYE / sepsis şüphesi dışlandı",
+        "Oral alamama veya ağır dehidratasyon bulgusu yok"
+      ],
+      dischargeInfo: "6. hastalığın tipik seyri (3–5 gün yüksek ateş sonrası ateş düşünce çıkan pembe döküntü, 1–3 günde kendiliğinden solma) anlatıldı; antibiyotik gerekmediği ve ateş düşürücü almadan en az 24 saat ateşsiz kaldığında okula/kreşe dönebileceği belirtildi. Havale, mor döküntü, ense sertliği, uykuya eğilim, nefes darlığı veya sıvı alamama hâlinde acil erken başvuru önerildi.",
+      familyInfo: "6. hastalık (roseola) genellikle bebeklerde görülen, birkaç gün yüksek ateşten sonra ateş düşünce pembe döküntünün çıktığı hafif bir virüs enfeksiyonudur.\n• Antibiyotik gerekmez; döküntü 1–3 günde iz bırakmadan geçer. Ateş düşürücü almadan en az 24 saat ateşsiz kalınca ve keyfi iyiyse kreşe dönebilir.\n• Bol sıvı verin ve önerilen ateş düşürücüyü kullanın (6 ay altında ibuprofen vermeyin).\n• Acile hemen gelmeniz gereken durumlar: Havale, basmakla solmayan mor döküntü, ense sertliği, aşırı halsizlik/uykuya eğilim, nefes darlığı veya sıvı alamama.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    kabakulak: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "warn", text: "⚠️ <3 ay bebekte kabakulak çok nadirdir; bakteriyel/süpüratif parotit ve sepsisi dışlamadan rutin taburculuk yapmayın." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Yutkunma ve oral alım/hidrasyon yeterli",
+        "Parotis dışı sistemik ve nörolojik muayene olağan"
+      ],
+      redFlags: [
+        "Orşit bulgusu yok (skrotal ağrı/şişlik yok)",
+        "Aseptik menenjit / ensefalit bulgusu yok (şiddetli baş ağrısı, kusma, ense sertliği, bilinç değişikliği yok)",
+        "Pankreatit bulgusu yok (şiddetli üst karın ağrısı, tekrarlayan kusma yok)",
+        "Ani işitme kaybı veya Stensen kanalından pürülan akıntı (bakteriyel parotit) yok"
+      ],
+      dischargeInfo: "DAMLACIK İZOLASYONU: Parotis şişliği başlangıcından itibaren 5 GÜN boyunca izolasyon ve okul/kreşten uzaklaştırma önerildi. Bildirimi zorunlu bulaşıcı hastalık süreci/temaslı KKK aşı kontrolü hatırlatıldı. Yumuşak ve asitsiz diyet, soğuk/ılık kompres ve ağrı kontrolü anlatıldı. Testis/skrotum ağrısı veya şişliği, şiddetli baş/karın ağrısı, kusma, ense sertliği, işitme kaybı veya yutamama/sıvı alamamada acil erken başvuru önerildi.",
+      familyInfo: "Kabakulak virüs kaynaklıdır, antibiyotik gerekmez ancak bulaşıcıdır.\n• Yanak/kulak önü şişliği başladıktan sonra EN AZ 5 GÜN evde dinlensin, okula/kreşe gitmesin.\n• Çiğnemesi kolay, yumuşak ve ekşi olmayan gıdalar verin; bol sıvı içirin. Ağrı için ılık/soğuk kompres ve önerilen ağrı kesiciyi kullanabilirsiniz.\n• Evde aşısı eksik olanlar için aile hekiminizle aşı kontrolü yapın.\n• Acile hemen gelmeniz gereken durumlar: Testiste/torbada ağrı veya şişlik, şiddetli baş ağrısı, boyun sertliği, durmayan kusma, şiddetli üst karın ağrısı, ani işitme kaybı veya hiç yutamama.\n• İzolasyon sonrası planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    sucicegi: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay (özellikle yenidoğan) suçiçeği: Ağır sistemik hastalık riski yüksektir — rutin taburculuk yerine yatış ve IV asiklovir değerlendirilmelidir!" } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Solunum doğal, SpO₂ ≥92%, yürüme/denge (serebellar muayene) olağan",
+        "Hidrasyon ve oral alım yeterli"
+      ],
+      redFlags: [
+        "İmmün yetmezlik veya yenidoğan/ağır sistemik tutulum riski dışlandı (riskli grupta antiviral planlandı)",
+        "Sekonder bakteriyel selülit / nekrotizan fasiit bulgusu yok (hızla yayılan kızarıklık, ısı artışı, orantısız ağrı yok)",
+        "Nörolojik bulgu yok (ataksi/yürümede dengesizlik, baş ağrısı, kusma, letarji/nöbet yok)",
+        "Varisella pnömonisi bulgusu yok (takipne, dispne, hipoksi yok)",
+        "Aileye ASPİRİN (Reye) ve İBUFROFEN'in (invaziv GAS) KULLANILMAYACAĞI açıkça anlatıldı"
+      ],
+      dischargeInfo: "HAVA YOLU + TEMAS İZOLASYONU: TÜM lezyonlar tamamen kabuklanana (krutlanana) kadar (genelde döküntüden sonra 5–7 gün) okul/kreşten ve gebe/yenidoğan/immün yetmezlikli kişilerden uzak tutulmalıdır. Ateş düşürücü olarak YALNIZCA Parasetamol kullanılması; ASPİRİN ve İBUFROFEN'den kesinlikle kaçınılması vurgulandı. Kaşıntı bakımı (ılık duş, kısa tırnak, antihistaminik) anlatıldı. Ateşin tekrar yükselmesi, hızla yayılan kızarıklık/şişlik/şiddetli ağrı, öksürük/nefes darlığı, yürümede dengesizlik, baş ağrısı, kusma veya uykuya eğilimde acil erken başvuru önerildi.",
+      familyInfo: "Suçiçeği bulaşıcı bir virüs enfeksiyonudur; kabarcıklar kuruyana kadar evde istirahat gerekir.\n• ÇOK ÖNEMLİ: Çocuğunuza kesinlikle ASPİRİN ve İBUFROFEN (Dolven, Pedifen, İbufen vb.) VERMEYİN! Ateş ve ağrı için yalnızca PARASETAMOL kullanın.\n• Tüm kabarcıklar tamamen kabuklanana kadar (genellikle 5–7 gün) okula/kreşe göndermeyin; hamilelerden, yenidoğan bebeklerden ve bağışıklığı düşük kişilerden uzak tutun.\n• Kaşıntıyı azaltmak için ılık duş aldırın, tırnaklarını kısa kesin ve önerilen kaşıntı ilacını kullanın.\n• Acile hemen gelmeniz gereken durumlar: Kızarıklıkların hızla yayılıp şişmesi/iltihaplanması, düşen ateşin tekrar yükselmesi, öksürük/nefes darlığı, yürümede dengesizlik, şiddetli baş ağrısı, kusma veya aşırı uyku hâli.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    kizamik: {
+      ageGuard: (age) => (age === "lt3m" || age === "3to6m")
+        ? { level: "danger", text: "⚠️ <6 ay kızamık: Komplikasyon ve mortalite riski yüksektir — taburculuk yerine düşük eşikle yatış ve 50.000 IU A vitamini düşünün!" }
+        : (age === "6to24m" ? { level: "warn", text: "⚠️ 6–24 ay kızamık: Komplikasyon riski yüksektir; yaşa göre A vitamini (6–11 ay: 100.000 IU, ≥12 ay: 200.000 IU) ve yakın izlem sağlanmalıdır." } : null),
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Solunum doğal, SpO₂ ≥92%, stridor yok",
+        "Hidrasyon/oral alım yeterli, kornea/göz muayenesi olağan, yaşa uygun A vitamini planlandı"
+      ],
+      redFlags: [
+        "Pnömoni bulgusu yok (takipne, dispne, hipoksi yok)",
+        "Krup / stridor veya ensefalit bulgusu (letarji, nöbet, bilinç değişikliği) yok",
+        "Ağır ishal / dehidratasyon veya malnütrisyon/immün yetmezlik riski yok",
+        "Fotofobiye eşlik eden korneal bulanıklık / ülser bulgusu yok",
+        "Acil bildirim ve temaslı profilaksisi (72 sa aşı / 6 gün IG) süreci başlatıldı"
+      ],
+      dischargeInfo: "HAVA YOLU İZOLASYONU: Döküntü başlangıcından sonra EN AZ 4 tam gün izolasyon ve okul/kreşten uzaklaştırma önerildi. ACİL BİLDİRİMİ zorunlu hastalık kapsamında Halk Sağlığı/Enfeksiyon bilgilendirmesi ve temaslı profilaksisi hatırlatıldı. Yaşa uygun A vitamini (ardışık 2 gün) ve destek bakımı anlatıldı. Öksürükte artış/nefes darlığı, hırıltı, kulak ağrısı, şiddetli ishal, gözde bulanıklık, nöbet veya uykuya eğilimde acil erken başvuru önerildi.",
+      familyInfo: "Kızamık çok kolay bulaşan ve ciddi komplikasyon yapabilen bir hastalıktır.\n• Döküntü başladıktan sonra EN AZ 4 tam gün boyunca evde izole edin, okula/kreşe göndermeyin ve misafir/toplu alan temasından kaçının.\n• Çocuğunuzla yakın temas etmiş, aşısı eksik kişiler (özellikle bebekler ve gebeler) koruyucu tedavi açısından sağlık kuruluşuna başvurmalıdır.\n• Reçete edilen A vitaminini (2 gün üst üste) ve bol sıvıyı aksatmayın.\n• Acile hemen gelmeniz gereken durumlar: Nefes darlığı/hızlı soluma, ötme/hırıltı, şiddetli öksürük veya kulak ağrısı, durmayan ishal/sıvı alamama, gözde bulanıklık, havale veya aşırı uyku hâli.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    kizamikcik: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "warn", text: "⚠️ <3 ay ateşte öncelikle sepsis dışlanmalıdır; yenidoğanda konjenital rubella şüphesi varsa ileri tetkik gerekir." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Hidrasyon ve oral alım doğal",
+        "Sistemik muayene olağan"
+      ],
+      redFlags: [
+        "Peteşi / purpura veya mukozal kanama (trombositopeni) yok",
+        "Baş ağrısı, kusma, bilinç değişikliği (ensefalit) yok",
+        "Gebe teması (özellikle ilk trimester) sorgulandı ve varsa acil kadın-doğum/enfeksiyon yönlendirmesi yapıldı",
+        "Bildirim süreci hatırlatıldı/başlatıldı"
+      ],
+      dischargeInfo: "DAMLACIK İZOLASYONU: Döküntü başlangıcından sonra 7 GÜN boyunca okul/kreşten ve ÖZELLİKLE GEBELERDEN uzak tutulması önerildi. Bildirimi zorunlu hastalık kapsamında takip hatırlatıldı. Destek tedavisi (sıvı, ateş/eklem ağrısı kontrolü) anlatıldı. Mor döküntü/kanama, şiddetli baş ağrısı, kusma, uykuya eğilim veya yüksek ateşte acil erken başvuru önerildi.",
+      familyInfo: "Kızamıkçık çocuklarda genellikle hafif seyreder ancak hamileler için tehlikelidir.\n• Döküntü başladıktan sonra 7 GÜN boyunca okula/kreşe gitmesin ve özellikle HAMİLE kadınlardan uzak tutulsun. Yakın zamanda hamile biriyle temas ettiyse mutlaka doktoruna haber verin.\n• Bol sıvı verin ve gerekirse önerilen ateş/ağrı kesiciyi kullanın.\n• Acile hemen gelmeniz gereken durumlar: Basmakla solmayan mor döküntü veya burun/diş eti kanaması, şiddetli baş ağrısı, kusma veya aşırı uyku hâli.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    kizil: {
+      ageGuard: (age) => (age === "lt3m" || age === "3to6m" || age === "6to24m")
+        ? { level: "warn", text: "ℹ️ <3 yaşta klasik kızıl nadirdir; 5 günden uzun ateş varsa Kawasaki hastalığını dışlayın." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Hidrasyon/oral alım ve yutkunma doğal",
+        "Döküntü ve boğaz/sistemik muayene olağan"
+      ],
+      redFlags: [
+        "Stridor, salya akıntısı, trismus veya asimetrik tonsil (derin boyun/peritonsiller apse) yok",
+        "Hipotansiyon, taşikardi veya streptokokal toksik şok bulgusu yok",
+        "5 günden uzun süren ateş / Kawasaki kriter şüphesi yok",
+        "Oral alamama veya dehidratasyon yok"
+      ],
+      dischargeInfo: "DAMLACIK İZOLASYONU: Antibiyotik başlandıktan 12–24 saat sonra (ateş düşmüş ve genel durum iyiyse) okula/kreşe dönebilir. Romatizmal ateşten korunmak için oral antibiyotiğin 10 GÜN tamamlanması gerektiği vurgulandı. Nefes/yutma güçlüğü, boyunda tek taraflı şişlik, 48–72 saatte düşmeyen veya 5 günü aşan ateş, idrar renginde koyulaşma veya halsizlik artışı hâlinde acil erken başvuru önerildi.",
+      familyInfo: "Kızıl, boğaz mikrobuna bağlı döküntülü bir hastalıktır; antibiyotikle hızlı düzelir.\n• Şikâyetler geçse bile antibiyotiği mutlaka 10 güne tamamlayın. İlk dozdan 24 saat sonra ateş düşmüş ve çocuk iyiyse okula dönebilir.\n• Yumuşak gıdalar, bol sıvı ve önerilen ağrı kesici boğazı rahatlatır; iyileşirken el/ayaklarda hafif soyulma olması normaldir.\n• Acile hemen gelmeniz gereken durumlar: Nefes/yutma güçlüğü, salya akıtma, 2–3 günde ateşin düşmemesi (veya 5 günü aşması), çay rengi idrar, aşırı halsizlik.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    hfmd: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "warn", text: "⚠️ <3 ay HFMD / beslenme reddi: Sepsis ve erken dehidratasyon riski nedeniyle düşük yatış eşiği!" } : null,
+      generalChecks: [
+        "Genel durumu iyi, aktif/uyanık, toksik görünüm yok",
+        "Hidrasyon doğal, mukozalar nemli, ağızdan sıvı alımı tolere ediyor",
+        "Solunum ve nörolojik muayene olağan"
+      ],
+      redFlags: [
+        "Oral sıvı reddi / ağır dehidratasyon veya anüri (idrar azalması) yok",
+        "EV-71 / nörolojik uyarı yok (myoklonik sıçrama, ataksi, ense sertliği, letarji, aşırı huzursuzluk yok)",
+        "Kardiyopulmoner uyarı yok (açıklanamayan taşikardi, solunum sıkıntısı, pembe köpüklü balgam yok)",
+        "Lidokain/benzokain içeren topikal ağız jeli kullanılmaması aileye anlatıldı"
+      ],
+      dischargeInfo: "Ateşsiz, ağızdan rahat sıvı alabilen ve aktif açık vezikülleri kontrol altındaki çocuk kreş/okula dönebilir; virüs dışkıdan haftalarca atılabildiği için bez değişimi sonrası titiz el hijyeni anlatıldı. Soğuk/yumuşak sıvı + ORS, düzenli ağrı kontrolü önerildi (lidokain/benzokainli ağız jellerinden kaçınma!). Sıvı reddi/6–8 saattir idrar yapmama, sıçrama/denge kaybı, ense sertliği, nefes darlığı, aşırı çarpıntı veya uykuya eğilimde acil erken başvuru önerildi.",
+      familyInfo: "El-ayak-ağız hastalığı virüs kaynaklıdır, antibiyotik gerekmez; en önemli konu çocuğun susuz kalmamasıdır.\n• Ağız yaraları acıttığı için soğuk ve yumuşak gıdalar (soğuk süt, yoğurt, ayran, su) verin; asitli/tuzlu yiyeceklerden kaçının.\n• Küçük çocuklarda uyuşturucu ağız jellerini (lidokain/benzokain içeren) güvenlik riski nedeniyle kullanmayın; önerilen ağrı kesiciyi düzenli verin.\n• Eller (özellikle bez değişimi sonrası) sık yıkanmalıdır. Ateşi yoksa ve rahat sıvı alıyorsa kreşe dönebilir. Haftalar sonra tırnaklarda geçici soyulma/düşme olabilir.\n• Acile hemen gelmeniz gereken durumlar: Hiç sıvı içememe, 6–8 saat idrar yapmama, uykuda veya uyanıkken ani sıçramalar, denge kaybı, ense sertliği, nefes darlığı/çarpıntı, aşırı uyku hâli.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    }
+  };
+
+  // Taburculuk notu geçici oturum hafızası (yalnızca RAM içinde tutulur, diske/depolamaya yazılmaz)
+  const dnStateMap = new Map();
+
+  function getDnState(id) {
+    if (!dnStateMap.has(id)) {
+      dnStateMap.set(id, {
+        open: false,
+        tab: "hekim",
+        genChecked: new Set(),
+        rfChecked: new Set(),
+        vitals: { temp: "", hr: "", rr: "", spo2: "" },
+        copyMsg: "",
+        copyWarn: false
+      });
+    }
+    return dnStateMap.get(id);
+  }
+
+  function getDnCounts(id) {
+    const def = DISCHARGE_NOTES[id];
+    if (!def) return { checked: 0, total: 0, genDone: 0, genTotal: 0, rfDone: 0, rfTotal: 0 };
+    const st = getDnState(id);
+    const genTotal = def.generalChecks.length;
+    const rfTotal = def.redFlags.length;
+    const genDone = st.genChecked.size;
+    const rfDone = st.rfChecked.size;
+    return { checked: genDone + rfDone, total: genTotal + rfTotal, genDone, genTotal, rfDone, rfTotal };
+  }
+
+  function buildDischargePhysicianText(disease, age) {
+    const def = DISCHARGE_NOTES[disease.id];
+    if (!def) return "";
+    const st = getDnState(disease.id);
+
+    const vTemp = st.vitals.temp.trim() || "[__]";
+    const vHr = st.vitals.hr.trim() || "[__]";
+    const vRr = st.vitals.rr.trim() || "[__]";
+    const vSpo2 = st.vitals.spo2.trim() || "[__]";
+
+    const genOk = [];
+    const genMissing = [];
+    def.generalChecks.forEach((txt, idx) => {
+      if (st.genChecked.has(idx)) genOk.push(txt);
+      else genMissing.push(txt);
+    });
+
+    const rfOk = [];
+    const rfMissing = [];
+    def.redFlags.forEach((txt, idx) => {
+      if (st.rfChecked.has(idx)) rfOk.push(txt);
+      else rfMissing.push(txt);
+    });
+
+    const lines = [];
+    const ageLabel = age && age !== "any" && AGE_LABELS[age] ? " (" + AGE_LABELS[age] + ")" : "";
+    lines.push("TABURCULUK / EPİKRİZ NOTU — " + disease.title + ageLabel);
+    const guard = typeof def.ageGuard === "function" ? def.ageGuard(age) : null;
+    if (guard && guard.level === "danger") {
+      lines.push("UYARI: " + guard.text.replace(/^⚠️\s*/, ""));
+    }
+    lines.push("Vitaller: Ateş: " + vTemp + " °C | Nabız: " + vHr + " /dk | SS: " + vRr + " /dk | SpO₂: " + vSpo2 + " %");
+
+    if (genOk.length) {
+      lines.push("Genel Durum & Muayene (Doğrulanan): " + genOk.join("; ") + ".");
+    }
+    if (genMissing.length) {
+      lines.push("Genel Muayene (Değerlendirilmedi / işaretlenmedi): " + genMissing.join("; ") + ".");
+    }
+
+    if (rfOk.length) {
+      lines.push("Dışlanan Kırmızı Bayraklar (Doğrulanan): " + rfOk.join("; ") + ".");
+    }
+    if (rfMissing.length) {
+      lines.push("Kırmızı Bayraklar (Değerlendirilmedi / işaretlenmedi): " + rfMissing.join("; ") + ".");
+    }
+
+    lines.push("Taburculuk Bilgisi & Öneriler: " + def.dischargeInfo + " Poliklinik kontrol randevusu önerildi.");
+    return lines.join("\n");
+  }
+
+  function buildDischargeFamilyText(disease) {
+    const def = DISCHARGE_NOTES[disease.id];
+    if (!def) return "";
+    return disease.title + " — Aileye Bilgi Özeti\n\n" + def.familyInfo;
+  }
+
+  function copyTextToClipboard(text, onDone) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(
+        () => onDone(true),
+        () => onDone(legacyCopyText(text))
+      );
+      return;
+    }
+    onDone(legacyCopyText(text));
+  }
+
+  function legacyCopyText(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "readonly");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildDischargeSectionHtml(disease, age) {
+    const def = DISCHARGE_NOTES[disease.id];
+    if (!def) return "";
+    const st = getDnState(disease.id);
+    const counts = getDnCounts(disease.id);
+    const guard = typeof def.ageGuard === "function" ? def.ageGuard(age) : null;
+    const isDangerGuard = Boolean(guard && guard.level === "danger");
+    const wrapCls = "dn-wrap" + (st.open ? " dn-open" : "") + (isDangerGuard ? " dn-has-danger" : "");
+    let pillCls = "dn-count-pill";
+    let pillTxt = counts.checked + " / " + counts.total + " işaretli";
+    if (counts.checked === counts.total) {
+      pillCls += " complete";
+      pillTxt = "✓ " + counts.checked + " / " + counts.total + " tamam";
+    } else if (counts.checked > 0) {
+      pillCls += " partial";
+    }
+
+    const uncheckedCount = counts.total - counts.checked;
+    const warnBannerCls = uncheckedCount === 0 ? "dn-warn-inline ok" : "dn-warn-inline";
+    const warnBannerTxt = uncheckedCount === 0
+      ? "✓ Tüm muayene ve kırmızı bayrak maddeleri doğrulandı. Kopyalamadan önce vitalleri gözden geçirin."
+      : "⚠️ " + uncheckedCount + " madde henüz işaretlenmedi. İşaretlenmeyen maddeler nota 'Değerlendirilmedi / işaretlenmedi' olarak ayrı yazılır.";
+
+    const phyText = buildDischargePhysicianText(disease, age);
+    const famText = buildDischargeFamilyText(disease);
+    const copyLabel = st.tab === "hekim" ? "📋 Epikrizi Kopyala" : "📋 Aile Notunu Kopyala";
+    const checkAllHint = ALLOW_CHECK_ALL_RED_FLAGS
+      ? "'Tümünü Doğruladım' düğmesi, listelenen tüm genel muayene ve kırmızı bayrak maddelerini fiilen değerlendirip dışladığınızı onaylar. İşaretler ve vitaller tarayıcıda saklanmaz."
+      : "'Tümünü Doğruladım' yalnızca genel muayene maddelerini işaretler; kırmızı bayrakları tek tek onaylayın.";
+
+    return `
+      <div class="section">
+        <div class="${wrapCls}" data-dn-wrap="${escapeHtml(disease.id)}">
+          <button class="dn-toggle" type="button" data-dn-action="toggle" data-dn-id="${escapeHtml(disease.id)}" aria-expanded="${st.open ? "true" : "false"}">
+            <div class="dn-toggle-left">
+              <div class="dn-toggle-title">
+                📝 Taburculuk Notu &amp; Aileye Bilgi
+                <span class="${pillCls}" data-dn-pill="${escapeHtml(disease.id)}">${escapeHtml(pillTxt)}</span>
+                ${isDangerGuard ? `<span class="dn-count-pill risk">Yaş riski!</span>` : ""}
+              </div>
+              <div class="dn-toggle-sub">Onaylı kontrol listesi • Vitaller • Epikriz + Aile özeti</div>
+            </div>
+            <span class="dn-chev">▼</span>
+          </button>
+          <div class="dn-body">
+            ${guard ? `<div class="dn-guard ${guard.level}">${escapeHtml(guard.text)}</div>` : ""}
+
+            <div class="dn-tabs" role="tablist">
+              <button class="dn-tab ${st.tab === "hekim" ? "active" : ""}" type="button" data-dn-action="tab" data-dn-id="${escapeHtml(disease.id)}" data-dn-tab="hekim" role="tab" aria-selected="${st.tab === "hekim" ? "true" : "false"}">🩺 Hekim Epikrizi</button>
+              <button class="dn-tab ${st.tab === "aile" ? "active" : ""}" type="button" data-dn-action="tab" data-dn-id="${escapeHtml(disease.id)}" data-dn-tab="aile" role="tab" aria-selected="${st.tab === "aile" ? "true" : "false"}">👨‍👩‍👧 Aileye Bilgi</button>
+            </div>
+
+            <div class="dn-panel ${st.tab === "hekim" ? "" : "dn-hidden"}" data-dn-panel="hekim">
+              <div class="dn-toolbar">
+                <div class="dn-tool-group">
+                  <button class="dn-btn dn-btn-all" type="button" data-dn-action="check-all" data-dn-id="${escapeHtml(disease.id)}">✓ Tümünü Doğruladım</button>
+                  <button class="dn-btn" type="button" data-dn-action="reset" data-dn-id="${escapeHtml(disease.id)}">↺ Sıfırla</button>
+                </div>
+                <button class="dn-btn dn-btn-copy" type="button" data-dn-action="copy" data-dn-id="${escapeHtml(disease.id)}">${escapeHtml(copyLabel)}</button>
+              </div>
+              <div class="dn-hint">${escapeHtml(checkAllHint)}</div>
+
+              <div class="dn-group-title"><span>Vitaller (İsteğe bağlı — boşsa [__] yazılır)</span></div>
+              <div class="dn-vitals-grid">
+                <div class="dn-vital-field">
+                  <label for="dn-temp-${escapeHtml(disease.id)}">Ateş (°C)</label>
+                  <input class="dn-vital-input" id="dn-temp-${escapeHtml(disease.id)}" type="text" inputmode="decimal" placeholder="örn. 37.2" data-dn-vital="temp" data-dn-id="${escapeHtml(disease.id)}" value="${escapeHtml(st.vitals.temp)}" />
+                </div>
+                <div class="dn-vital-field">
+                  <label for="dn-hr-${escapeHtml(disease.id)}">Nabız (/dk)</label>
+                  <input class="dn-vital-input" id="dn-hr-${escapeHtml(disease.id)}" type="text" inputmode="numeric" placeholder="örn. 110" data-dn-vital="hr" data-dn-id="${escapeHtml(disease.id)}" value="${escapeHtml(st.vitals.hr)}" />
+                </div>
+                <div class="dn-vital-field">
+                  <label for="dn-rr-${escapeHtml(disease.id)}">SS (/dk)</label>
+                  <input class="dn-vital-input" id="dn-rr-${escapeHtml(disease.id)}" type="text" inputmode="numeric" placeholder="örn. 24" data-dn-vital="rr" data-dn-id="${escapeHtml(disease.id)}" value="${escapeHtml(st.vitals.rr)}" />
+                </div>
+                <div class="dn-vital-field">
+                  <label for="dn-spo2-${escapeHtml(disease.id)}">SpO₂ (%)</label>
+                  <input class="dn-vital-input" id="dn-spo2-${escapeHtml(disease.id)}" type="text" inputmode="numeric" placeholder="örn. 98" data-dn-vital="spo2" data-dn-id="${escapeHtml(disease.id)}" value="${escapeHtml(st.vitals.spo2)}" />
+                </div>
+              </div>
+
+              <div class="dn-group-title">
+                <span>Genel Durum &amp; Muayene</span>
+                <span data-dn-gencount="${escapeHtml(disease.id)}">${counts.genDone}/${counts.genTotal}</span>
+              </div>
+              <div class="dn-checks">
+                ${def.generalChecks.map((txt, idx) => {
+                  const ck = st.genChecked.has(idx);
+                  return `<label class="dn-check ${ck ? "checked" : ""}"><input type="checkbox" data-dn-check="gen" data-dn-id="${escapeHtml(disease.id)}" data-dn-idx="${idx}" ${ck ? "checked" : ""} /><span>${escapeHtml(txt)}</span></label>`;
+                }).join("")}
+              </div>
+
+              <div class="dn-group-title">
+                <span>Dışlanan Kırmızı Bayraklar</span>
+                <span data-dn-rfcount="${escapeHtml(disease.id)}">${counts.rfDone}/${counts.rfTotal}</span>
+              </div>
+              <div class="dn-checks">
+                ${def.redFlags.map((txt, idx) => {
+                  const ck = st.rfChecked.has(idx);
+                  return `<label class="dn-check dn-rf ${ck ? "checked" : ""}"><input type="checkbox" data-dn-check="rf" data-dn-id="${escapeHtml(disease.id)}" data-dn-idx="${idx}" ${ck ? "checked" : ""} /><span>${escapeHtml(txt)}</span></label>`;
+                }).join("")}
+              </div>
+
+              <div class="${warnBannerCls}" data-dn-warn="${escapeHtml(disease.id)}">${escapeHtml(warnBannerTxt)}</div>
+              <pre class="dn-preview" data-dn-preview="${escapeHtml(disease.id)}">${escapeHtml(phyText)}</pre>
+            </div>
+
+            <div class="dn-panel ${st.tab === "aile" ? "" : "dn-hidden"}" data-dn-panel="aile">
+              <div class="dn-family-box">${escapeHtml(famText)}</div>
+            </div>
+
+            <div class="dn-footer-bar">
+              <span class="dn-copy-status ${st.copyWarn ? "warn" : ""}" data-dn-status="${escapeHtml(disease.id)}">${escapeHtml(st.copyMsg)}</span>
+              <button class="dn-btn dn-btn-copy" type="button" data-dn-action="copy" data-dn-id="${escapeHtml(disease.id)}">${escapeHtml(copyLabel)}</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function updateDischargePreviewDom(id) {
+    const disease = DISEASES.find(d => d.id === id);
+    if (!disease) return;
+    const def = DISCHARGE_NOTES[id];
+    const st = getDnState(id);
+    const age = ageSelect.value;
+    const counts = getDnCounts(id);
+    const uncheckedCount = counts.total - counts.checked;
+
+    const pill = document.querySelector(`.dn-count-pill[data-dn-pill="${id}"]`);
+    if (pill) {
+      if (counts.checked === counts.total) {
+        pill.className = "dn-count-pill complete";
+        pill.textContent = "✓ " + counts.checked + " / " + counts.total + " tamam";
+      } else if (counts.checked > 0) {
+        pill.className = "dn-count-pill partial";
+        pill.textContent = counts.checked + " / " + counts.total + " işaretli";
+      } else {
+        pill.className = "dn-count-pill";
+        pill.textContent = counts.checked + " / " + counts.total + " işaretli";
+      }
+    }
+
+    const genCntEl = document.querySelector(`[data-dn-gencount="${id}"]`);
+    if (genCntEl) genCntEl.textContent = counts.genDone + "/" + counts.genTotal;
+    const rfCntEl = document.querySelector(`[data-dn-rfcount="${id}"]`);
+    if (rfCntEl) rfCntEl.textContent = counts.rfDone + "/" + counts.rfTotal;
+
+    const warnEl = document.querySelector(`[data-dn-warn="${id}"]`);
+    if (warnEl) {
+      if (uncheckedCount === 0) {
+        warnEl.className = "dn-warn-inline ok";
+        warnEl.textContent = "✓ Tüm muayene ve kırmızı bayrak maddeleri doğrulandı. Kopyalamadan önce vitalleri gözden geçirin.";
+      } else {
+        warnEl.className = "dn-warn-inline";
+        warnEl.textContent = "⚠️ " + uncheckedCount + " madde henüz işaretlenmedi. İşaretlenmeyen maddeler nota 'Değerlendirilmedi / işaretlenmedi' olarak ayrı yazılır.";
+      }
+    }
+
+    const pre = document.querySelector(`[data-dn-preview="${id}"]`);
+    if (pre) {
+      pre.textContent = buildDischargePhysicianText(disease, age);
+    }
+
+    const statusEl = document.querySelector(`[data-dn-status="${id}"]`);
+    if (statusEl) {
+      statusEl.className = "dn-copy-status" + (st.copyWarn ? " warn" : "");
+      statusEl.textContent = st.copyMsg;
+    }
+
+    if (def) {
+      const wrap = document.querySelector(`.dn-wrap[data-dn-wrap="${id}"]`);
+      if (wrap) {
+        wrap.querySelectorAll(`input[type="checkbox"][data-dn-id="${id}"]`).forEach(cb => {
+          const kind = cb.getAttribute("data-dn-check");
+          const idx = Number(cb.getAttribute("data-dn-idx"));
+          const on = kind === "gen" ? st.genChecked.has(idx) : st.rfChecked.has(idx);
+          cb.checked = on;
+          if (cb.parentElement) cb.parentElement.classList.toggle("checked", on);
+        });
+      }
+    }
+  }
+
   // Durum yönetimi + localStorage
   function loadState() {
     try {
@@ -3640,6 +4747,8 @@
                 <h3 class="section-title">🧭 Kısa Tedavi Algoritması</h3>
                 <div class="algo-box">${escapeHtml(d.algo)}</div>
               </div>` : ""}
+
+            ${buildDischargeSectionHtml(d, age)}
           </div>
         </article>
       `;
@@ -3720,6 +4829,137 @@
     } else if (action === "zoom") {
       openLightbox(slotKey);
     }
+  });
+
+
+  // Taburculuk Notu etkileşimleri (delegasyon — tek kez bağlanır, kartı kapatmaz/odak kaybetmez)
+  containerEl.addEventListener("click", (e) => {
+    const target = e.target.closest("[data-dn-action]");
+    if (!target || !containerEl.contains(target)) return;
+    const action = target.getAttribute("data-dn-action");
+    const id = target.getAttribute("data-dn-id");
+    if (!id || !DISCHARGE_NOTES[id]) return;
+    e.stopPropagation();
+    const st = getDnState(id);
+    const def = DISCHARGE_NOTES[id];
+
+    if (action === "toggle") {
+      st.open = !st.open;
+      const wrap = document.querySelector(`.dn-wrap[data-dn-wrap="${id}"]`);
+      if (wrap) wrap.classList.toggle("dn-open", st.open);
+      target.setAttribute("aria-expanded", st.open ? "true" : "false");
+    } else if (action === "tab") {
+      const nextTab = target.getAttribute("data-dn-tab");
+      if (nextTab !== "hekim" && nextTab !== "aile") return;
+      st.tab = nextTab;
+      st.copyMsg = "";
+      st.copyWarn = false;
+      const wrap = document.querySelector(`.dn-wrap[data-dn-wrap="${id}"]`);
+      if (wrap) {
+        wrap.querySelectorAll(".dn-tab").forEach(b => {
+          const active = b.getAttribute("data-dn-tab") === nextTab;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        wrap.querySelectorAll(".dn-panel").forEach(p => {
+          const show = p.getAttribute("data-dn-panel") === nextTab;
+          p.classList.toggle("dn-hidden", !show);
+        });
+        const label = nextTab === "hekim" ? "📋 Epikrizi Kopyala" : "📋 Aile Notunu Kopyala";
+        wrap.querySelectorAll(`[data-dn-action="copy"]`).forEach(cb => {
+          cb.textContent = label;
+          cb.classList.remove("copied");
+        });
+      }
+      updateDischargePreviewDom(id);
+    } else if (action === "check-all") {
+      def.generalChecks.forEach((_, idx) => st.genChecked.add(idx));
+      if (ALLOW_CHECK_ALL_RED_FLAGS) {
+        def.redFlags.forEach((_, idx) => st.rfChecked.add(idx));
+      }
+      st.copyMsg = ALLOW_CHECK_ALL_RED_FLAGS
+        ? "Tüm genel muayene ve kırmızı bayrak maddeleri işaretlendi."
+        : "Genel muayene maddeleri işaretlendi; kırmızı bayrakları tek tek onaylayın.";
+      st.copyWarn = false;
+      updateDischargePreviewDom(id);
+    } else if (action === "reset") {
+      st.genChecked.clear();
+      st.rfChecked.clear();
+      st.vitals = { temp: "", hr: "", rr: "", spo2: "" };
+      st.copyMsg = "Seçimler ve vitaller sıfırlandı.";
+      st.copyWarn = false;
+      const wrap = document.querySelector(`.dn-wrap[data-dn-wrap="${id}"]`);
+      if (wrap) {
+        wrap.querySelectorAll("input.dn-vital-input").forEach(inp => { inp.value = ""; });
+        wrap.querySelectorAll(`[data-dn-action="copy"]`).forEach(cb => { cb.classList.remove("copied"); });
+      }
+      updateDischargePreviewDom(id);
+    } else if (action === "copy") {
+      const disease = DISEASES.find(x => x.id === id);
+      if (!disease) return;
+      const counts = getDnCounts(id);
+      const missing = counts.total - counts.checked;
+      const textToCopy = st.tab === "hekim"
+        ? buildDischargePhysicianText(disease, ageSelect.value)
+        : buildDischargeFamilyText(disease);
+      const wrap = document.querySelector(`.dn-wrap[data-dn-wrap="${id}"]`);
+      copyTextToClipboard(textToCopy, (ok) => {
+        if (ok) {
+          if (st.tab === "hekim" && missing > 0) {
+            st.copyMsg = "✓ Kopyalandı (" + missing + " eksik madde 'Değerlendirilmedi' olarak ayrıldı).";
+            st.copyWarn = true;
+          } else {
+            st.copyMsg = st.tab === "hekim" ? "✓ Epikriz notu panoya kopyalandı." : "✓ Aile bilgi özeti panoya kopyalandı.";
+            st.copyWarn = false;
+          }
+          if (wrap) {
+            wrap.querySelectorAll(`[data-dn-action="copy"]`).forEach(cb => {
+              cb.textContent = "✓ Kopyalandı";
+              cb.classList.add("copied");
+              setTimeout(() => {
+                cb.classList.remove("copied");
+                cb.textContent = getDnState(id).tab === "hekim" ? "📋 Epikrizi Kopyala" : "📋 Aile Notunu Kopyala";
+              }, 1600);
+            });
+          }
+        } else {
+          st.copyMsg = "Kopyalama izni engellendi; yukarıdaki metni seçip elle kopyalayabilirsiniz.";
+          st.copyWarn = true;
+        }
+        updateDischargePreviewDom(id);
+      });
+    }
+  });
+
+  containerEl.addEventListener("change", (e) => {
+    const target = e.target;
+    if (!target || target.type !== "checkbox") return;
+    const kind = target.getAttribute("data-dn-check");
+    const id = target.getAttribute("data-dn-id");
+    if (!kind || !id || !DISCHARGE_NOTES[id]) return;
+    e.stopPropagation();
+    const idx = Number(target.getAttribute("data-dn-idx"));
+    const st = getDnState(id);
+    const setObj = kind === "gen" ? st.genChecked : st.rfChecked;
+    if (target.checked) setObj.add(idx);
+    else setObj.delete(idx);
+    st.copyMsg = "";
+    st.copyWarn = false;
+    updateDischargePreviewDom(id);
+  });
+
+  containerEl.addEventListener("input", (e) => {
+    const target = e.target;
+    if (!target || !target.hasAttribute("data-dn-vital")) return;
+    const field = target.getAttribute("data-dn-vital");
+    const id = target.getAttribute("data-dn-id");
+    if (!id || !DISCHARGE_NOTES[id]) return;
+    e.stopPropagation();
+    const st = getDnState(id);
+    st.vitals[field] = target.value;
+    st.copyMsg = "";
+    st.copyWarn = false;
+    updateDischargePreviewDom(id);
   });
 
   searchInput.addEventListener("input", renderCards);
