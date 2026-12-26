@@ -1242,7 +1242,7 @@
     <div class="top-row">
       <div class="brand">
         🩺 Pediatrik Spot Rehber
-        <span class="brand-badge">28 Başlık • Net Doz + 2. Marka</span>
+        <span class="brand-badge">29 Başlık • Net Doz + 2. Marka</span>
       </div>
       <div class="header-actions">
         <button class="btn" id="toggleAllBtn" type="button">Tümünü Aç</button>
@@ -1593,6 +1593,47 @@
       },
       ageCheck: ageSetirizin,
       note: "Uyku yapmayan 2. kuşak antihistaminik kaşıntıda ilk tercihtir."
+    };
+  }
+
+  function oseltamivirMed(isPneumonia) {
+    return {
+      name: "Tamiflu / Oselmir / Enfluvir (Oseltamivir PO)",
+      searchExtra: "tamiflu oselmir enfluvir oseltamivir 12 mg/mL 30 mg 45 mg 75 mg influenza grip",
+      generic: isPneumonia
+        ? "İlk 48 saatte (ağır/yatan olguda daha geç de başlanabilir) • 5 gün, günde 2 defa (12 saatte bir)"
+        : "Yüksek riskli olguda ilk 48 saatte • 5 gün, günde 2 defa (12 saatte bir)",
+      calcDose: (w, age) => {
+        let mg = 30;
+        let ageNoteStr = "≥1 yaş kilo bandı";
+        if (age === "lt3m") {
+          mg = Math.max(15, Math.round(w * 2.5));
+          ageNoteStr = "<3 ay: KÜB/uzman onayı gerekir (1–3 ay 2.5 mg/kg, <1 ay çok kısıtlı)";
+        } else if (age === "3to6m" || age === "6to24m") {
+          if (w <= 10) {
+            mg = Math.round(w * 3);
+            ageNoteStr = "<1 yaş: 3 mg/kg (günde 2 defa)";
+          } else {
+            mg = w <= 15 ? 30 : (w <= 23 ? 45 : (w <= 40 ? 60 : 75));
+          }
+        } else {
+          mg = w <= 15 ? 30 : (w <= 23 ? 45 : (w <= 40 ? 60 : 75));
+        }
+        const suspMl = mg / 12;
+        const caps = mg === 30 ? ["1×30 mg kapsül"]
+          : (mg === 45 ? ["1×45 mg kapsül (veya 30+15 mg)"]
+          : (mg === 60 ? ["2×30 mg kapsül"]
+          : (mg === 75 ? ["1×75 mg kapsül"] : ["Süspansiyon / eczane hazırlığı"])));
+        return {
+          badge: `${fmtNum(mg, 0)} mg (günde 2 defa, 12 saatte bir • 5 gün)`,
+          ml: [`Tamiflu / Oselmir / Enfluvir (12 mg/mL) → ${fmtNum(suspMl, 2)} mL (günde 2 defa, 12 saatte bir)`],
+          tabs: w >= 15 ? caps : []
+        };
+      },
+      ageCheck: (age) => age === "lt3m"
+        ? { level: "warn", text: "⚠️ <3 ay bebekte oseltamivir KÜB/uzman değerlendirmesiyle verilir; bulantı/kusmada besinle alınması tolere edilebilirliği artırır." }
+        : null,
+      note: "Bulantı/kusmayı azaltmak için yemekle birlikte verin. Böbrek yetmezliğinde (CrCl <30–60 mL/dk) doz ayarlaması gerekir. Kutudaki ölçek şırıngasını kullanın."
     };
   }
 
@@ -2082,6 +2123,111 @@
         }
       ],
       algo: "48–72 saatte ateş ve takipnede gerileme beklenir; düzelme yoksa akciğer grafisi ve komplikasyon (efüzyon) açısından değerlendir."
+    },
+    {
+      id: "viral_usye",
+      title: "Viral ÜSYE (Soğuk Algınlığı / Nazofarenjit)",
+      category: "Solunum",
+      subtitle: "Burun akıntısı, hapşırık • SF yıkama / Calpol / Dolven (antibiyotik YOK)",
+      keywords: "üsye usye soğuk algınlığı nezle nazofarenjit burun akıntısı viral sf yıkama calpol dolven",
+      ageAlert: (age) => age === "lt3m"
+        ? { level: "danger", pill: "<3 ay dikkat", text: "<3 ay bebekte ≥38°C ateş veya beslenme azlığında basit ÜSYE demeden sepsis/bronşiolit dışlanmalıdır." }
+        : null,
+      warnings: [
+        "Ateş (≥38°C) + letarji, ense sertliği veya peteşi/purpura",
+        "Takipne, burun kanadı solunumu, retraksiyon veya SpO₂ <92%",
+        "Oral sıvı reddi / dehidratasyon veya >10 gün düzelmeyen/kötüleşen akıntı",
+        "⛔ <4–6 yaş çocukta reçetesiz kombine soğuk algınlığı/öksürük şuruplarından kaçının!"
+      ],
+      hospitalCriteria: [
+        "Basit viral ÜSYE'de yatış gerekmez.",
+        "Hipoksi (SpO₂ <92%), apne, ağır dehidratasyon veya ikincil bakteriyel komplikasyon (pnömoni, orbital selülit, sepsis) gelişirse yatış."
+      ],
+      primaryMeds: [
+        {
+          name: "İzotonik SF Burun Yıkama / Damla",
+          generic: "Nazal tıkanıklıkta ilk tercih • Beslenme ve uyku öncesi",
+          calcDose: () => ({ badge: "Günde 3–6 defa (her burun deliğine 1–2 mL veya damla)", ml: [] }),
+          note: "Gerekirse nazik aspirasyon eklenir; topikal dekonjestanları (ksilometazolin/oksimetazolin) küçük çocuklarda kullanmayın."
+        },
+        parasetamolMed("Yalnızca ateş veya belirgin ağrı/huzursuzluk varsa."),
+        ibuprofenMed("≥6 ay ateş/ağrı için alternatif; dehidratasyon ve suçiçeğinde kaçının.")
+      ],
+      ivMeds: [
+        {
+          name: "%0.9 NaCl IV Bolus (Yalnızca Dehidratasyon/Şokta)",
+          calcDose: (w) => {
+            const b = calcBolus(w);
+            return { badge: `${fmtNum(b.val, 0)} mL (tek doz IV, 20–30 dk)${b.capped ? " • tavan" : ""}`, ml: [] };
+          },
+          note: "Oral sıvı alamayan ve dehidrate çocukta acil destek."
+        }
+      ],
+      algo: "Kırmızı bayrakları dışla → SF burun temizliği + bol sıvı + semptomatik ateş/ağrı kontrolü. Antibiyotik verilmez."
+    },
+    {
+      id: "viral_pnomoni_tamiflu",
+      title: "Viral Pnömoni / İnfluenza ASYE (Tamiflu Endikasyonlu)",
+      category: "Solunum",
+      subtitle: "İnfluenza / riskli ASYE • Tamiflu (Oseltamivir) + O₂ / SF / Destek",
+      keywords: "viral pnömoni influenza grip asye tamiflu oselmir enfluvir oseltamivir antiviral o2 hidrasyon",
+      ageAlert: (age) => age === "lt3m"
+        ? { level: "danger", pill: "Yüksek risk", text: "<3 ay pnömoni/influenza şüphesinde yatış, sepsis dışlaması ve yakın solunum izlemi gerekir." }
+        : ((age === "3to6m" || age === "6to24m") ? { level: "warn", pill: "Riskli yaş", text: "<2 yaş çocuklarda influenza komplikasyon riski yüksektir; erken antiviral ve yakın takip düşünün." } : null),
+      warnings: [
+        "SpO₂ <92%, takipne, retraksiyon, siyanoz veya apne",
+        "Bilinç değişikliği, letarji, nöbet veya ense sertliği",
+        "Ağır dehidratasyon, persistan kusma veya ikincil bakteriyel süperinfeksiyon (tekrar yükselen ateş)",
+        "Astım, KAH, nörolojik hastalık, immün yetmezlik veya prematürite"
+      ],
+      hospitalCriteria: [
+        "Hipoksi (SpO₂ <92%), orta–ağır solunum sıkıntısı, oral alamama veya <3–6 ay riskli bebek.",
+        "Kan Gazı / Lab: pH <7.30, pCO₂ >45 mmHg, laktat artışı, elektrolit bozukluğu veya ikincil bakteriyel pnömoni şüphesi."
+      ],
+      primaryMeds: [
+        oseltamivirMed(true),
+        parasetamolMed("Ateş ve miyalji kontrolü için."),
+        ibuprofenMed("≥6 ay ateş/miyalji için alternatif; dehidratasyon ve suçiçeğinde kaçının.")
+      ],
+      ivMeds: [
+        {
+          name: "Oksijen Desteği (Hedef SpO₂ ≥92–94%)",
+          calcDose: () => ({ badge: "Nazal kanül / maske (gerekirse HFNC)", ml: [] }),
+          note: "Acilde hipoksemi varsa ilk müdahaledir."
+        },
+        {
+          name: "%0.9 NaCl IV Bolus (Dehidratasyon/Şokta)",
+          calcDose: (w) => {
+            const b = calcBolus(w);
+            return { badge: `${fmtNum(b.val, 0)} mL (tek doz IV, 20–30 dk)${b.capped ? " • tavan" : ""}`, ml: [] };
+          },
+          note: "20 mL/kg (tavan 1000 mL)."
+        },
+        {
+          name: "Holliday-Segar İdame Sıvı (Oral Alamıyorsa)",
+          calcDose: (w) => {
+            const h = calcHolliday(w);
+            return { badge: `${fmtNum(h.val, 0)} mL/gün (${fmtNum(h.val / 24, 1)} mL/saat)${h.capped ? " • tavan" : ""}`, ml: [] };
+          },
+          note: "Yatan/oral intoleransı olan hastada elektrolit izlemiyle."
+        },
+        {
+          name: "Parol IV Flakon (10 mg/mL — Oral Alamıyorsa)",
+          searchExtra: "parol iv flakon 10 mg/mL parasetamol",
+          calcDose: (w) => {
+            const isSmall = w <= 10;
+            const raw = isSmall ? w * 7.5 : w * 15;
+            const mg = Math.min(raw, 1000);
+            const dayMax = isSmall ? w * 30 : (w < 50 ? Math.min(w * 60, 3000) : 4000);
+            return {
+              badge: `${fmtNum(mg, 0)} mg (tek doz IV, en az 4 saat arayla, günde en fazla 4 defa) • max ${fmtNum(dayMax, 0)} mg/gün${raw > 1000 ? " • tavan" : ""}`,
+              ml: [`10 mg/mL flakon: ${fmtNum(mg / 10, 1)} mL`]
+            };
+          },
+          note: "100 mL flakon doğrudan asılmaz; enjektöre çekip 15 dk IV infüzyonla verin."
+        }
+      ],
+      algo: "1) Hipoksi/dehidratasyon varsa O₂ + SF → 2) Uygun/riskli olguda Tamiflu (5 gün, 12 saatte bir) → 3) Ateş/destek → 4) İkincil bakteriyel pnömoni şüphesinde antibiyotik değerlendir."
     },
     {
       id: "age",
@@ -2703,63 +2849,6 @@
         }
       ],
       algo: "Anafilaksi dışla → İzole ürtikerde 2. kuşak antihistaminik (acil/yaygın ise Avil + Prednol IV)."
-    },
-    {
-      id: "urtiker_non_anafilaksi",
-      title: "Akut Ürtiker (Anafilaksi Dışı)",
-      clinicalImages: [
-        {
-          slotKey: "urtiker_non_ana_main",
-          label: "Anafilaksi dışı ürtiker plakları",
-          wikiTitle: "Hives",
-          commonsQuery: "urticaria hives wheals skin",
-          searchLabel: "urticaria hives",
-          sensitive: false
-        }
-      ],
-      category: "Acil / Alerji",
-      subtitle: "İzole ürtiker (sistemik bulgu yok) • Zyrtec / Aerius / Prednol PO",
-      keywords: "ürtiker urtiker kurdeşen anafilaksi dışı izole ürtiker kaşıntı zyrtec cirties aerius deloday prednol",
-      ageAlert: (age) => (age === "lt3m" || age === "3to6m")
-        ? { level: "warn", pill: "<6 ay dikkat", text: "<6 ay bebekte 2. kuşak antihistaminik (setirizin/desloratadin) rutin önerilmez; hekim/KÜB onayı gerekir." } : null,
-      warnings: [
-        "Solunum sıkıntısı, hırıltı, ses kısıklığı, öksürük veya stridor (varsa anafilaksi → IM Adrenalin!)",
-        "Dil, dudak veya boğazda şişlik (anjiyoödem)",
-        "Tekrarlayan kusma, şiddetli karın ağrısı, baş dönmesi veya hipotansiyon",
-        "Basmakla solmayan peteşi/purpura veya ateşle birlikte eklem şişliği (vaskülit/HSP ayırımı)"
-      ],
-      hospitalCriteria: [
-        "İzole anafilaksi dışı ürtikerde yatış gerekmez.",
-        "Havayolu anjiyoödemi, sistemik anafilaksi bulgusu veya oral ilaç/sıvı alamama gelişirse gözlem/yatış gerekir."
-      ],
-      primaryMeds: [
-        zyrtecMed(),
-        {
-          name: "Aerius / Deloday (Desloratadin — 2. kuşak)",
-          searchExtra: "aerius deloday desloratadin 2.5/5 2.5 mg/5 mL 5 mg",
-          generic: "Şurup 2.5 mg/5 mL (0.5 mg/mL) • Günde 1 defa (yaşa göre!)",
-          calcDose: (w) => {
-            const mg = w < 10 ? 1 : (w < 20 ? 1.25 : (w < 40 ? 2.5 : 5));
-            return {
-              badge: `${fmtNum(mg, mg === 1.25 ? 2 : 1)} mg (günde 1 defa)*`,
-              ml: [`Aerius / Deloday Şurup (2.5 mg/5 mL) → ${fmtNum(mg / 0.5, 1)} mL (günde 1 defa)`],
-              tabs: w >= 40 ? ["Aerius / Deloday 5 mg tb (≥12 yaş, günde 1 defa)"] : []
-            };
-          },
-          ageCheck: (age) => age === "lt3m" || age === "3to6m"
-            ? { level: "warn", text: "⚠️ Aerius / Deloday ≥6 ay onaylıdır (6–11 ay: 1 mg [2 mL], 1–5 yaş: 1.25 mg [2.5 mL], 6–11 yaş: 2.5 mg [5 mL], ≥12 yaş: 5 mg [10 mL])." } : null,
-          note: "*Yaş bazlı dozlanır: 6–11 ay 1 mg (2 mL) • 1–5 yaş 1.25 mg (2.5 mL) • 6–11 yaş 2.5 mg (5 mL) • ≥12 yaş 5 mg (10 mL)."
-        },
-        {
-          name: "Prednol / Deltacortril (Oral Steroid — Şiddetli Plak)",
-          generic: "1 mg/kg (günde 1 defa, 3–5 gün; max 40–60 mg)",
-          mgPerKgDay: 1, maxDayMg: 40, doses: 1,
-          forms: [],
-          note: "Yalnızca şiddetli/dirençli kaşıntı veya yaygın plakta kısa süreli eklenir."
-        }
-      ],
-      ivMeds: [],
-      algo: "Sistemik anafilaksi bulgusunu dışla → 2. kuşak antihistaminik (Zyrtec/Cirties veya Aerius/Deloday) → Serin duş/tetikleyici kaçınma → Gerekirse kısa süreli oral steroid."
     },
     {
       id: "kilkurdu",
@@ -3482,6 +3571,41 @@
       dischargeInfo: "Reçete edilen antibiyotiğin dozu, süresi ve bol sıvı/ateş düşürücü desteği anlatıldı. 48–72 saat içinde ateşin düşmemesi ve nefes hızının gerilememesi, nefes darlığı/çekilme, morarma, oral alamama, kusma, göğüs/yan ağrısı veya halsizlik artışı durumunda acil servise erken başvuru önerildi.",
       familyInfo: "Çocuğunuzun akciğer enfeksiyonu (zatürre) ayaktan tedaviye uygun bulundu.\n• Reçete edilen antibiyotiği saatinde ve tüm günler boyunca eksiksiz verin; öksürük şurubu yerine bol sıvı ve burun temizliği önerilir.\n• Acile hemen gelmeniz gereken durumlar: 2–3 gün içinde ateşin düşmemesi, nefesin hızlanması veya zorlanması, kaburga aralarında çekilme, dudakta morarma, göğüs/yan ağrısı, sıvı alamama/kusma, aşırı halsizlik.\n• 48–72 saatlik takip dâhil planlanan poliklinik kontrol randevusuna mutlaka gelmeniz önerilir."
     },
+    viral_usye: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay ÜSYE: Ateş veya beslenme azlığında sepsis/bronşiolit dışlanmadan rutin taburculuk yapılmamalıdır." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, aktif, toksik görünüm yok",
+        "Oda havasında SpO₂ ≥94%, takipne/retraksiyon yok",
+        "Hidrasyon ve oral sıvı alımı yeterli"
+      ],
+      redFlags: [
+        "Takipne, burun kanadı solunumu, retraksiyon veya hipoksi (SpO₂ <92%) yok",
+        "Ense sertliği, letarji veya peteşi/purpura yok",
+        "Oral sıvı reddi / ağır dehidratasyon yok",
+        "10 günü aşan veya kötüleşen sinüzit/otit bulgusu yok"
+      ],
+      dischargeInfo: "Viral ÜSYE'de antibiyotik gerekmediği; SF burun yıkama, bol sıvı ve gerektiğinde ateş/ağrı kontrolünün yeterli olduğu anlatıldı. Solunum sıkıntısı, morarma, sıvı alamama, uykuya eğilim veya 10 günde düzelmeme hâlinde acil/poliklinik kontrolü önerildi.",
+      familyInfo: "Çocuğunuzun şikâyetleri çoğunlukla virüslere bağlı soğuk algınlığı (ÜSYE) ile uyumlu; antibiyotik gerekmez.\n• Beslenme ve uyku öncesi burnunu serum fizyolojikle yıkayıp temizleyin, bol sıvı verin.\n• Küçük çocuklarda kombine soğuk algınlığı/öksürük şuruplarından kaçının.\n• Acile hemen gelmeniz gereken durumlar: Hızlı/zor nefes alma, kaburgalarda çekilme, morarma, sıvı alamama, aşırı halsizlik veya düşmeyen yüksek ateş.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
+    viral_pnomoni_tamiflu: {
+      ageGuard: (age) => age === "lt3m"
+        ? { level: "danger", text: "⚠️ <3 ay viral pnömoni/influenza: Yatış, sepsis dışlaması ve yakın solunum izlemi önceliklidir." }
+        : ((age === "3to6m" || age === "6to24m") ? { level: "warn", text: "ℹ️ <2 yaş risk grubu: Antiviral zamanlaması, hidrasyon ve 24–48 saatlik klinik kontrolü teyit edin." } : null),
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, toksik görünüm yok",
+        "Oda havasında SpO₂ ≥92–94%, belirgin takipne/retraksiyon yok",
+        "Hidrasyon ve oral alım yeterli"
+      ],
+      redFlags: [
+        "Hipoksi (SpO₂ <92%), apne veya ağır solunum sıkıntısı yok",
+        "Bilinç değişikliği, letarji veya nöbet yok",
+        "Ağır dehidratasyon veya persistan kusma yok",
+        "İkincil bakteriyel süperinfeksiyon / kötüleşme bulgusu yok"
+      ],
+      dischargeInfo: "Oseltamivir (5 gün, 12 saatte bir; bulantıyı azaltmak için yemekle birlikte) kullanım planı, bol sıvı ve ateş kontrolü anlatıldı. Solunum sıkıntısı, morarma, sıvı alamama, ateşin tekrar yükselmesi veya kötüleşmede acil erken başvuru önerildi.",
+      familyInfo: "Çocuğunuzun solunum yolu enfeksiyonu için destek tedavisi ve gerekirse grip ilacı (oseltamivir) planlandı.\n• İlacı 5 gün boyunca 12 saatte bir (mide bulantısı olursa yemekle birlikte) eksiksiz verin; bol sıvı almasını sağlayın.\n• Acile hemen gelmeniz gereken durumlar: Hızlı/zor nefes alma, dudakta morarma, sıvı alamama, durmayan kusma, aşırı uyku hâli veya düşen ateşin tekrar çıkması.\n• 24–48 saat içinde planlanan poliklinik kontrol randevusuna mutlaka gelmeniz önerilir."
+    },
     age: {
       ageGuard: (age) => age === "lt3m"
         ? { level: "danger", text: "⚠️ <3 ay AGE: Ağır dehidratasyon ve invaziv enfeksiyon riski yüksektir; ondansetron rutin önerilmez — yatış/yakın gözlem düşünün!" } : null,
@@ -3654,23 +3778,6 @@
       ],
       dischargeInfo: "İzole ürtiker için reçete edilen 2. kuşak antihistaminik kullanımı ve olası tetikleyicilerden (yeni ilaç/gıda/ısı vb.) kaçınma anlatıldı. Kabarıklıklara ek olarak nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğazda şişme, kusma, karın ağrısı veya baş dönmesi gelişirse bunun anafilaksi olabileceği ve derhal 112 / acil servise başvurulması gerektiği vurgulandı.",
       familyInfo: "Çocuğunuzdaki döküntü izole kurdeşen (ürtiker) olarak değerlendirildi; solunum veya ağır alerji bulgusu saptanmadı.\n• Verilen alerji ilacını düzenli kullanın; serin/ılık duş ve pamuklu bol giysiler kaşıntıyı azaltır.\n• Şüpheli bir gıda, ilaç veya temas etkeni varsa not alın ve kaçının.\n• 112'ye / acile HEMEN başvurmanız gereken durumlar: Nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğazda şişme, kusma, karın ağrısı, baş dönmesi veya bayılma hissi.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
-    },
-    urtiker_non_anafilaksi: {
-      ageGuard: (age) => (age === "lt3m" || age === "3to6m")
-        ? { level: "warn", text: "ℹ️ <6 ay anafilaksi dışı ürtiker: Antihistaminik seçimi/dozu KÜB ve hekim onayıyla teyit edilmelidir." } : null,
-      generalChecks: [
-        "Genel durumu iyi, bilinci açık, hemodinamik bulgular stabil",
-        "Solunum sesleri doğal, SpO₂ ≥94%, ses kısıklığı/stridor yok",
-        "Döküntü anafilaksi bulgusu içermeyen izole ürtiker niteliğinde"
-      ],
-      redFlags: [
-        "Anafilaksi bulgusu yok (solunum sıkıntısı, hırıltı, ses kısıklığı, hipotansiyon yok)",
-        "Dil, dudak veya boğazda şişlik (anjiyoödem) yok",
-        "Tekrarlayan kusma, şiddetli karın ağrısı veya baş dönmesi yok",
-        "Basmakla solmayan peteşi/purpura veya vaskülit bulgusu yok"
-      ],
-      dischargeInfo: "Anafilaksi dışı izole ürtiker için 2. kuşak antihistaminik kullanımı ve tetikleyicilerden kaçınma anlatıldı. Nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğaz şişliği, kusma veya baş dönmesinde derhal 112 / acil servise başvuru önerildi.",
-      familyInfo: "Çocuğunuzdaki kurdeşen (ürtiker) muayenesinde anafilaksi/acil tehlike bulgusu saptanmadı.\n• Verilen alerji ilacını düzenli kullanın; ılık duş ve pamuklu giysiler kaşıntıyı azaltır.\n• Tetikleyici olabilecek gıda, ilaç veya temas etkenini not alın.\n• Acile hemen gelmeniz gereken durumlar: Nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğazda şişlik, tekrarlayan kusma, baş dönmesi.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
     },
     kilkurdu: {
       ageGuard: (age) => (age === "lt3m" || age === "3to6m" || age === "6to24m")
