@@ -931,6 +931,7 @@
       flex-wrap: wrap;
     }
     .dn-toggle-sub {
+      display: block;
       font-size: 11.5px;
       opacity: 0.88;
     }
@@ -1241,7 +1242,7 @@
     <div class="top-row">
       <div class="brand">
         🩺 Pediatrik Spot Rehber
-        <span class="brand-badge">27 Başlık • Foto + Taburculuk</span>
+        <span class="brand-badge">28 Başlık • Net Doz + 2. Marka</span>
       </div>
       <div class="header-actions">
         <button class="btn" id="toggleAllBtn" type="button">Tümünü Aç</button>
@@ -1256,7 +1257,7 @@
       </div>
       <div>
         <label class="field-label" for="weightInput">Kilo (1–120 kg)</label>
-        <input class="input" id="weightInput" type="number" inputmode="decimal" step="0.5" min="1" max="120" value="10" placeholder="kg girin" />
+        <input class="input" id="weightInput" type="text" inputmode="decimal" autocomplete="off" value="10" placeholder="kg (ör. 10,5)" aria-label="Kilo (1–120 kg)" />
       </div>
       <div>
         <label class="field-label" for="ageSelect">Yaş Grubu</label>
@@ -1395,22 +1396,42 @@
     return s.indexOf(".") !== -1 ? s.replace(/\.?0+$/, "") : s;
   }
 
-  function mgToMlChips(mg, forms, isIv = false) {
+  function formatFreqTr(freqText) {
+    if (!freqText) return "";
+    const t = String(freqText).trim();
+    if (/günde|tek doz|nebül|sabit/i.test(t)) return t;
+    const m = t.match(/^(\d+)\s*doz(?:da)?$/i);
+    if (m) {
+      const n = Number(m[1]);
+      if (n === 1) return "günde 1 defa";
+      if (n === 2) return "günde 2 defa (12 saatte bir)";
+      if (n === 3) return "günde 3 defa (8 saatte bir)";
+      if (n === 4) return "günde 4 defa (6 saatte bir)";
+      return "günde " + n + " defa";
+    }
+    return t;
+  }
+
+  function mgToMlChips(mg, forms, isIv = false, freqSuffix = "") {
     if (!Array.isArray(forms) || !forms.length || !Number.isFinite(mg)) return [];
+    const suffix = freqSuffix ? ` (${freqSuffix})` : "";
     return forms.map(f => {
       const ml = mg / f.mgPerMl;
       const unit = f.unit || "mL";
       const precision = ml < 1 ? 2 : 1;
-      const highVol = !isIv && unit === "mL" && ml > 15 ? " (yüksek hacim!)" : "";
-      return `${f.label}: ${fmtNum(ml, precision)} ${unit}${highVol}`;
+      const brandPrefix = f.brand ? `${f.brand} (${f.label}) → ` : `${f.label}: `;
+      const highVol = !isIv && unit === "mL" && ml > 15 ? " • yüksek hacim!" : "";
+      const ageTag = f.ageTag ? ` • ${f.ageTag}` : "";
+      return `${brandPrefix}${fmtNum(ml, precision)} ${unit}${suffix}${ageTag}${highVol}`;
     });
   }
 
   // Oral süspansiyonlarda >15 mL olan alt konsantrasyonları, daha konsantre ve ≤15 mL bir seçenek varsa sadeleştirir
-  function smartOralChips(mg, forms) {
+  function smartOralChips(mg, forms, freqSuffix = "") {
     if (!Array.isArray(forms) || !forms.length || !Number.isFinite(mg)) {
       return { ml: [], highVolNote: "" };
     }
+    const suffix = freqSuffix ? ` (${freqSuffix})` : "";
     const items = forms.map(f => {
       const ml = mg / f.mgPerMl;
       const unit = f.unit || "mL";
@@ -1421,9 +1442,13 @@
     const okItems = items.filter(x => !x.isHigh);
     if (okItems.length > 0) {
       const highItems = items.filter(x => x.isHigh);
-      const mlChips = okItems.map(x => `${x.f.label}: ${fmtNum(x.ml, x.precision)} ${x.unit}`);
+      const mlChips = okItems.map(x => {
+        const prefix = x.f.brand ? `${x.f.brand} (${x.f.label}) → ` : `${x.f.label}: `;
+        const ageTag = x.f.ageTag ? ` • ${x.f.ageTag}` : "";
+        return `${prefix}${fmtNum(x.ml, x.precision)} ${x.unit}${suffix}${ageTag}`;
+      });
       const highVolNote = highItems.length
-        ? `Yüksek hacim (>15 mL) gizlendi: ${highItems.map(x => `${x.f.short || x.f.label} (${fmtNum(x.ml, x.precision)} mL)`).join(", ")}`
+        ? `Yüksek hacim (>15 mL) gizlendi: ${highItems.map(x => `${x.f.brand ? x.f.brand + " " : ""}${x.f.short || x.f.label} (${fmtNum(x.ml, x.precision)} mL)`).join(", ")}`
         : "";
       return { ml: mlChips, highVolNote };
     }
@@ -1431,9 +1456,10 @@
     const sorted = items.slice().sort((a, b) => a.ml - b.ml);
     const best = sorted[0];
     const rest = sorted.slice(1);
-    const mlChips = [`${best.f.label}: ${fmtNum(best.ml, best.precision)} ${best.unit} (yüksek hacim!)`];
+    const bestPrefix = best.f.brand ? `${best.f.brand} (${best.f.label}) → ` : `${best.f.label}: `;
+    const mlChips = [`${bestPrefix}${fmtNum(best.ml, best.precision)} ${best.unit}${suffix} • yüksek hacim!`];
     const highVolNote = rest.length
-      ? `Diğer yüksek hacim formlar: ${rest.map(x => `${x.f.short || x.f.label} (${fmtNum(x.ml, x.precision)} mL)`).join(", ")}`
+      ? `Diğer yüksek hacim formlar: ${rest.map(x => `${x.f.brand ? x.f.brand + " " : ""}${x.f.short || x.f.label} (${fmtNum(x.ml, x.precision)} mL)`).join(", ")}`
       : "";
     return { ml: mlChips, highVolNote };
   }
@@ -1441,8 +1467,8 @@
   // Pratik tablet / kapsül / bölünmüş doz yardımcıları (Türkiye formlarına uygun)
   function amoxTabChip(perDose, w) {
     if (w < 20) return [];
-    if (perDose >= 1350 && w >= 32) return ["Tablet/kapsül alt. (yutabilende): 1×1 g tb + 1×500 mg kp (1500 mg)"];
-    if (perDose >= 950 && perDose <= 1150) return ["Tablet/kapsül alt. (yutabilende): 1×1 g tb (veya 2×500 mg kp)"];
+    if (perDose >= 1350 && w >= 34) return ["Tablet/kapsül alt. (yutabilende): 1×1 g tb + 1×500 mg kp (1500 mg)"];
+    if (perDose >= 950 && perDose <= 1100) return ["Tablet/kapsül alt. (yutabilende): 1×1 g tb (veya 2×500 mg kp)"];
     if (perDose >= 450 && perDose <= 550) return ["Kapsül/tablet alt.: 1×500 mg kp"];
     return [];
   }
@@ -1456,13 +1482,14 @@
   function amoxClavHighTabChip(perDose, w, withLargopen) {
     if (w < 20 || perDose < 800) return [];
     if (w >= 32 && perDose >= 1300) {
-      if (withLargopen && perDose >= 1400) {
-        return ["Tablet alt. (yutabilende, ≥33–40 kg): Klavulanatlı 875/125 tb + 500 mg amoksisilin (1375 mg) • sade Largopen: 1 g + 500 mg*"];
+      if (withLargopen && w >= 34 && perDose >= 1400) {
+        return ["Tablet alt. (yutabilende, ≥34–40 kg): Klavulanatlı 875/125 tb + 500 mg amoksisilin (1375 mg) • sade Largopen: 1 g + 500 mg*"];
       }
       return ["Tablet alt. (yutabilende, ≥32–40 kg): 1×875/125 mg tb + 500 mg amoksisilin (1375 mg, KÜB kontrol)"];
     }
     if (perDose <= 1000) {
-      return ["Tablet alt. (yutabilende): 1×875/125 mg tb (Augmentin BID 1000)"];
+      const clavNote = w < 25 ? " (klavulanat ~10.9–12.5 mg/kg/g — ishal riski; düşük klavulanatta ES 600 tercih)" : "";
+      return ["Tablet alt. (yutabilende): 1×875/125 mg tb (Augmentin BID 1000)" + clavNote];
     }
     return ["Tablet için ara doz — hassas dozda ES 600/42.9 süspansiyon tercih edilir (tb komb. ≥32–35 kg)"];
   }
@@ -1504,63 +1531,64 @@
   function parasetamolMed(extraNote) {
     return {
       name: "Calpol / Parol (Parasetamol PO)",
-      searchExtra: "parasetamol parol calpol 250/5 120/5 500 mg",
-      generic: "10–15 mg/kg/doz, 4–6 saatte bir (max 60 mg/kg/gün ve 4000 mg/gün)",
+      searchExtra: "parasetamol parol calpol tamol minoset 250/5 120/5 500 mg",
+      generic: "10–15 mg/kg (en az 4 saat arayla, günde en fazla 4 defa; günlük max 60 mg/kg ve 4000 mg)",
       calcDose: (w) => {
         const raw = w * 15;
         const mg = Math.min(raw, LIMITS.paracetamolDoseMaxMg);
         const dayMax = Math.min(w * 60, LIMITS.paracetamolDayMaxMg);
         const smart = smartOralChips(mg, [
-          { label: "250 mg/5 mL (6+)", short: "250/5", mgPerMl: 50 },
-          { label: "120 mg/5 mL", short: "120/5", mgPerMl: 24 }
-        ]);
+          { brand: "Calpol 6 Plus / Parol 250", label: "250 mg/5 mL", ageTag: "≥6 yaş", short: "250/5", mgPerMl: 50 },
+          { brand: "Calpol / Tamol", label: "120 mg/5 mL", short: "120/5", mgPerMl: 24 }
+        ], "günde en fazla 4 defa, 6 saatte bir");
         return {
-          badge: `${fmtNum(mg, 0)} mg/doz${raw > LIMITS.paracetamolDoseMaxMg ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
+          badge: `${fmtNum(mg, 0)} mg (günde en fazla 4 defa) • günlük max ${fmtNum(dayMax, 0)} mg${raw > LIMITS.paracetamolDoseMaxMg ? " • tavan" : ""}`,
           ml: smart.ml,
           tabs: parasetamolTabChip(mg, w),
           highVolNote: smart.highVolNote
         };
       },
-      note: (extraNote || "Tüm yaşlarda güvenli ilk tercih ateş/ağrı kesicidir.") + " ≥34 kg / ≥500 mg dozlarda 500 mg tablet hacmi belirgin azaltır."
+      note: (extraNote || "Tüm yaşlarda güvenli ilk tercih ateş/ağrı kesicidir.") + " ≥34 kg / ≥500 mg dozlarda 500 mg tablet hacmi belirgin azaltır. 250 mg/5 mL formu <6 yaşta rutin önerilmez; 100 mL şişede günlük 2 g / 30+ kg tek doz 500 mg KÜB sınırını teyit edin."
     };
   }
   function ibuprofenMed(extraNote) {
     return {
       name: "Dolven / Pedifen (İbuprofen PO)",
-      searchExtra: "ibuprofen dolven pedifen ibufen forte 200/5 100/5 200 mg 400 mg",
-      generic: "≥6 ay • 5–10 mg/kg/doz, 6–8 saatte bir (max 400 mg/doz)",
+      searchExtra: "ibuprofen dolven pedifen ibufen bruprex forte 200/5 100/5 200 mg 400 mg",
+      generic: "≥6 ay • 5–10 mg/kg (6–8 saatte bir, tek doz max 400 mg)",
       calcDose: (w) => {
         const raw = w * 10;
         const mg = Math.min(raw, LIMITS.ibuprofenDoseMaxMg);
         const dayMax = Math.min(w * 40, LIMITS.ibuprofenDayMaxMg);
         const smart = smartOralChips(mg, [
-          { label: "200 mg/5 mL (Forte)", short: "200/5 Forte", mgPerMl: 40 },
-          { label: "100 mg/5 mL", short: "100/5", mgPerMl: 20 }
-        ]);
+          { brand: "İbu-Fort / Bruprex", label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 },
+          { brand: "Dolven / Pedifen", label: "100 mg/5 mL", short: "100/5", mgPerMl: 20 }
+        ], "günde en fazla 3–4 defa, 6–8 saatte bir");
         return {
-          badge: `${fmtNum(mg, 0)} mg/doz${raw > LIMITS.ibuprofenDoseMaxMg ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
+          badge: `${fmtNum(mg, 0)} mg (6–8 saatte bir) • günlük max ${fmtNum(dayMax, 0)} mg${raw > LIMITS.ibuprofenDoseMaxMg ? " • tavan" : ""}`,
           ml: smart.ml,
           tabs: ibuprofenTabChip(mg, w),
           highVolNote: smart.highVolNote
         };
       },
       ageCheck: ageIbuprofen,
-      note: (extraNote || "Dehidratasyon ve suçiçeğinde kaçının!") + " ⚠️ Forte (200/5) şurup 100/5'in 2× katıdır; eski kaşık/ölçek hacmini kullanmayın!"
+      note: (extraNote || "Dehidratasyon ve suçiçeğinde kaçının!") + " ⚠️ 200/5 (İbu-Fort/Bruprex) şurup 100/5'in (Dolven/Pedifen) 2× katıdır; eski kaşık/ölçek hacmini kullanmayın!"
     };
   }
   function zyrtecMed() {
     return {
       name: "Zyrtec (Setirizin — 2. kuşak)",
+      searchExtra: "zyrtec setirizin 5/5 5 mg/5 mL 10 mg/mL 10 mg damla",
       generic: "Şurup 5 mg/5 mL • Damla 10 mg/mL (≈0.5 mg/damla)",
       calcDose: (w) => {
         const mg = w < 15 ? 2.5 : 5;
         return {
-          badge: `${fmtNum(mg, 1)} mg günde 1–2 kez`,
+          badge: `${fmtNum(mg, 1)} mg (günde 1–2 defa)`,
           ml: [
-            `Şurup (1 mg/mL): ${fmtNum(mg, 1)} mL`,
-            `Damla (0.5 mg/damla): ${fmtNum(mg * 2, 0)} damla`
+            `Zyrtec / Cirties Şurup (5 mg/5 mL) → ${fmtNum(mg, 1)} mL (günde 1–2 defa)`,
+            `Damla (10 mg/mL) → ${fmtNum(mg * 2, 0)} damla (günde 1–2 defa)`
           ],
-          tabs: w >= 40 ? ["10 mg film tb (≥12 yaş günde 1 tb alt.)"] : []
+          tabs: w >= 40 ? ["Zyrtec / Cirties 10 mg tb (≥12 yaş, günde 1 defa)"] : []
         };
       },
       ageCheck: ageSetirizin,
@@ -1590,40 +1618,40 @@
       ],
       primaryMeds: [
         {
-          name: "Largopen / Augmentin (Amoksisilin ± Klavulanat)",
+          name: "Largopen / Augmentin / Klamoks (Amoksisilin ± Klavulanat)",
           generic: "80–90 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 85, maxDayMg: 3000, doses: 2,
           forms: [
-            { label: "Augmentin ES 600/42.9 mg/5 mL*", short: "ES 600/42.9", mgPerMl: 120 },
-            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
+            { brand: "Augmentin ES 600", label: "600/42.9 mg/5 mL*", short: "ES 600/42.9", mgPerMl: 120 },
+            { brand: "Augmentin / Klamoks BID", label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { brand: "Klamoks / Augmentin", label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
           tabHint: (perDose, w) => amoxClavHighTabChip(perDose, w, true),
           ageCheck: ageYoungPoAbx,
           note: "48–72 saatte yanıtsızlıkta Augmentin'e geçilir. mL hesabı amoksisilin bileşeni üzerinden yapılır. *ES 600/42.9 (14:1 oran) ≥3 ay yüksek doz (80–90 mg/kg/gün) amoksisilin-klavulanat içindir; ishal riskini azaltır. ≥40 kg'da KÜB'e göre tablet formu değerlendirin."
         },
         {
-          name: "Zinnat (Sefuroksim aksetil)",
+          name: "Zinnat / Aksef (Sefuroksim aksetil)",
           generic: "Hafif penisilin alerjisi • 30 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 30, maxDayMg: 1000, doses: 2,
           forms: [
-            { label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
-            { label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
+            { brand: "Zinnat / Aksef", label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
+            { brand: "Zinnat / Aksef", label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
           ],
-          tabHint: (perDose, w) => perDose >= 450 ? ["Zinnat 500 mg tb (1×500 mg)"] : (perDose >= 400 && w >= 25 ? ["Zinnat 500 mg tb (hekim/KÜB kontrol)"] : (perDose >= 225 && w >= 20 ? ["Zinnat 250 mg tb (1×250 mg)"] : [])),
+          tabHint: (perDose, w) => (perDose >= 450 && w >= 30) ? ["Zinnat 500 mg tb (1×500 mg; hassas dozda 250/5 şurup)"] : ((perDose >= 225 && perDose <= 300 && w >= 20) ? ["Zinnat 250 mg tb (1×250 mg; hassas dozda 250/5 şurup)"] : []),
           ageCheck: ageYoungPoAbx,
           note: "Büyük çocuklarda 250/5 şurup veya tablet formu hacmi düşürür."
         }
       ],
       ivMeds: [
         {
-          name: "Rocephin (Seftriakson IM/IV)",
+          name: "Rocephin / İesef (Seftriakson IM/IV)",
           calcDose: (w) => {
             const raw = w * 50;
             const mg = Math.min(raw, 1000);
             return {
               badge: `${fmtNum(mg, 0)} mg tek doz/gün${raw > 1000 ? " (tavan)" : ""}`,
-              ml: mgToMlChips(mg, [{ label: "Yalnızca IV örn. (1 g/10 mL)*", mgPerMl: 100 }], true)
+              ml: mgToMlChips(mg, [{ brand: "Rocephin / İesef IV (1 g → 10 mL)*", label: "100 mg/mL", mgPerMl: 100 }], true)
             };
           },
           ageCheck: ageCeftriaxone,
@@ -1651,24 +1679,24 @@
       ],
       primaryMeds: [
         {
-          name: "Largopen (Amoksisilin)",
+          name: "Largopen / Amoksina (Amoksisilin)",
           generic: "50 mg/kg/gün PO, 1–2 dozda (10 gün)",
           mgPerKgDay: 50, maxDayMg: 1000, doses: 1,
           forms: [
-            { label: "400 mg/5 mL", short: "400/5", mgPerMl: 80 },
-            { label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }
+            { brand: "Largopen Fort / Amoksina", label: "400 mg/5 mL", short: "400/5", mgPerMl: 80 },
+            { brand: "Largopen / Amoksina", label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }
           ],
           tabHint: (perDose, w) => amoxTabChip(perDose, w),
           ageCheck: ageYoungPoAbx,
           note: "İlk tercih, 10 gün tamamlanmalıdır. Tek doz yüksek gelirse 2'ye bölünebilir."
         },
         {
-          name: "Klacid (Klaritromisin)",
+          name: "Klacid / Macrol (Klaritromisin)",
           generic: "Penisilin alerjisi • 15 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 15, maxDayMg: 500, doses: 2,
           forms: [
-            { label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
-            { label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
+            { brand: "Zinnat / Aksef", label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
+            { brand: "Zinnat / Aksef", label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
           ],
           tabHint: (perDose, w) => perDose >= 225 && w >= 25 ? ["Klacid 250 mg tb (1×250 mg)"] : [],
           ageCheck: ageYoungPoAbx
@@ -1676,7 +1704,7 @@
       ],
       ivMeds: [
         {
-          name: "Deposilin (Benzatin Penisilin G IM)",
+          name: "Deposilin / Penadur (Benzatin Penisilin G IM)",
           calcDose: (w) => ({
             badge: w < 27 ? "600.000 Ü IM tek doz (<27 kg)" : "1.200.000 Ü IM tek doz (≥27 kg)",
             ml: []
@@ -1707,51 +1735,51 @@
       ],
       primaryMeds: [
         {
-          name: "Augmentin / Klamoks (Amoksisilin-Klavulanat — Standart)",
+          name: "Augmentin / Klamoks / Bioment (Amoksisilin-Klavulanat — Standart)",
           generic: "45 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 45, maxDayMg: 1750, doses: 2,
           forms: [
-            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
+            { brand: "Augmentin / Klamoks BID", label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { brand: "Klamoks / Augmentin", label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
           tabHint: (perDose, w) => amoxClavStdTabChip(perDose, w),
           ageCheck: ageYoungPoAbx,
           note: "Komplike olmayan hafif-orta olguda ilk tercih (7:1 oran — standart dozda ES 600 kullanılmaz, klavulanat düşük kalır). Genelde 10–14 gün."
         },
         {
-          name: "Augmentin (Yüksek Doz — Direnç Riski)",
+          name: "Augmentin / Klamoks (Yüksek Doz — Direnç Riski)",
           generic: "80–90 mg/kg/gün PO, 2 dozda (<2 yaş, kreş, son 1–3 ay abx, ağır klinik)",
           mgPerKgDay: 85, maxDayMg: 3000, doses: 2,
           forms: [
-            { label: "Augmentin ES 600/42.9 mg/5 mL*", short: "ES 600/42.9", mgPerMl: 120 },
-            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
+            { brand: "Augmentin ES 600", label: "600/42.9 mg/5 mL*", short: "ES 600/42.9", mgPerMl: 120 },
+            { brand: "Augmentin / Klamoks BID", label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { brand: "Klamoks / Augmentin", label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
           tabHint: (perDose, w) => amoxClavHighTabChip(perDose, w, false),
           ageCheck: ageYoungPoAbx,
           note: "*ES 600/42.9 (14:1 oran) yüksek dozda 30+ kg için hacmi belirgin düşürür ve ishal riskini azaltır (≥3 ay; ≥40 kg'da KÜB'e göre tablet formu değerlendirin)."
         },
         {
-          name: "Zinnat (Sefuroksim aksetil)",
+          name: "Zinnat / Aksef (Sefuroksim aksetil)",
           generic: "Hafif penisilin alerjisi • 30 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 30, maxDayMg: 1000, doses: 2,
           forms: [
-            { label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
-            { label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
+            { brand: "Zinnat / Aksef", label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
+            { brand: "Zinnat / Aksef", label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
           ],
-          tabHint: (perDose, w) => perDose >= 450 ? ["Zinnat 500 mg tb (1×500 mg)"] : (perDose >= 400 && w >= 25 ? ["Zinnat 500 mg tb (hekim/KÜB kontrol)"] : (perDose >= 225 && w >= 20 ? ["Zinnat 250 mg tb (1×250 mg)"] : [])),
+          tabHint: (perDose, w) => (perDose >= 450 && w >= 30) ? ["Zinnat 500 mg tb (1×500 mg; hassas dozda 250/5 şurup)"] : ((perDose >= 225 && perDose <= 300 && w >= 20) ? ["Zinnat 250 mg tb (1×250 mg; hassas dozda 250/5 şurup)"] : []),
           ageCheck: ageYoungPoAbx
         }
       ],
       ivMeds: [
         {
-          name: "Rocephin (Seftriakson IM/IV)",
+          name: "Rocephin / İesef (Seftriakson IM/IV)",
           calcDose: (w) => {
             const raw = w * 50;
             const mg = Math.min(raw, 1000);
             return {
               badge: `${fmtNum(mg, 0)} mg tek doz/gün${raw > 1000 ? " (tavan)" : ""}`,
-              ml: mgToMlChips(mg, [{ label: "Yalnızca IV örn. (1 g/10 mL)*", mgPerMl: 100 }], true)
+              ml: mgToMlChips(mg, [{ brand: "Rocephin / İesef IV (1 g → 10 mL)*", label: "100 mg/mL", mgPerMl: 100 }], true)
             };
           },
           ageCheck: ageCeftriaxone,
@@ -1783,13 +1811,14 @@
       primaryMeds: [
         {
           name: "Dekort (Deksametazon PO/IM/IV)",
+          searchExtra: "dekort deksametazon 8 mg/2 mL 8/2 ampul",
           generic: "0.15–0.6 mg/kg tek doz (max 16 mg)",
           calcDose: (w) => {
             const raw = w * 0.6;
             const mg = Math.min(raw, 16);
             return {
-              badge: `${fmtNum(mg, 1)} mg tek doz${raw > 16 ? " (tavan)" : ""}`,
-              ml: mgToMlChips(mg, [{ label: "Ampul 8 mg/2 mL (4 mg/mL)", mgPerMl: 4 }])
+              badge: `${fmtNum(mg, 1)} mg (tek doz)${raw > 16 ? " • tavan" : ""}`,
+              ml: mgToMlChips(mg, [{ brand: "Dekort / Onadron", label: "8 mg/2 mL", mgPerMl: 4 }])
             };
           },
           note: "Hafifte 0.15–0.3 mg/kg, orta–ağırda 0.6 mg/kg tek doz yeterlidir."
@@ -1797,7 +1826,7 @@
         {
           name: "Pulmicort (Budesonid Nebül)",
           generic: "2 mg tek doz nebül",
-          calcDose: () => ({ badge: "2 mg (sabit doz) nebül", ml: [] }),
+          calcDose: () => ({ badge: "2 mg (tek doz nebül) • Pulmicort / İnfecort", ml: [] }),
           note: "Oral alamayan/kusan hastada alternatif."
         }
       ],
@@ -1808,7 +1837,7 @@
             const raw = w * 0.5;
             const ml = Math.min(raw, 5);
             return {
-              badge: `${fmtNum(ml, 1)} mg nebül${raw > 5 ? " (tavan)" : ""}`,
+              badge: `${fmtNum(ml, 1)} mg (nebül, tek doz)${raw > 5 ? " • tavan" : ""}`,
               ml: [`1 mg/mL ampul: ${fmtNum(ml, 1)} mL nebül`]
             };
           },
@@ -1820,8 +1849,8 @@
             const raw = w * 0.6;
             const mg = Math.min(raw, 16);
             return {
-              badge: `${fmtNum(mg, 1)} mg IV/IM${raw > 16 ? " (tavan)" : ""}`,
-              ml: mgToMlChips(mg, [{ label: "8 mg/2 mL (4 mg/mL)", mgPerMl: 4 }], true)
+              badge: `${fmtNum(mg, 1)} mg (IV/IM, tek doz)${raw > 16 ? " • tavan" : ""}`,
+              ml: mgToMlChips(mg, [{ brand: "Dekort / Onadron", label: "8 mg/2 mL", mgPerMl: 4 }], true)
             };
           },
           note: "Oral tolere edemeyen hastada."
@@ -1855,7 +1884,7 @@
             const mg = Math.max(2.5, Math.min(raw, 5));
             const capTag = raw > 5 ? " (tavan)" : (raw < 2.5 ? " (min 2.5 mg)" : "");
             return {
-              badge: `${fmtNum(mg, 1)} mg/doz${capTag} — 20 dk arayla 3 doz`,
+              badge: `${fmtNum(mg, 1)} mg${capTag} • 20 dk arayla 3 defa (Ventolin / Salbutamol)`,
               ml: [`Ham 0.15 mg/kg: ${fmtNum(raw, 2)} mg • Nebül 2.5 mg/2.5 mL flakon`]
             };
           },
@@ -1867,7 +1896,7 @@
           name: "Atrovent Nebül (İpratropium)",
           generic: "Orta–ağır atakta Ventolin'e eklenir",
           calcDose: (w) => ({
-            badge: w < 20 ? "250 mcg (1 flakon) nebül" : "500 mcg nebül",
+            badge: w < 20 ? "250 mcg (1 flakon, nebül) • Atrovent / Combivent" : "500 mcg (nebül) • Atrovent / Combivent",
             ml: [w < 20 ? "250 mcg/2 mL: 2 mL" : "500 mcg/2 mL (veya 2×250 mcg)"]
           }),
           note: "İlk 3 doz Ventolin ile birlikte verilir."
@@ -1880,7 +1909,7 @@
             const raw = w * 1.5;
             const mg = Math.min(raw, 40);
             return {
-              badge: `${fmtNum(mg, 0)} mg/gün${raw > 40 ? " (tavan 40)" : ""}`,
+              badge: `${fmtNum(mg, 0)} mg (günde 1–2 defa, Prednol / Dekort)${raw > 40 ? " • tavan 40" : ""}`,
               ml: []
             };
           },
@@ -1892,8 +1921,8 @@
             const raw = w * 40;
             const mg = Math.min(raw, 2000);
             return {
-              badge: `${fmtNum(mg, 0)} mg IV${raw > 2000 ? " (tavan)" : ""} (20 dk infüzyon)`,
-              ml: mgToMlChips(mg, [{ label: "%15 MgSO4 (150 mg/mL)", mgPerMl: 150 }], true)
+              badge: `${fmtNum(mg, 0)} mg (tek doz, 20 dk IV infüzyon)${raw > 2000 ? " • tavan" : ""}`,
+              ml: mgToMlChips(mg, [{ brand: "Magnezyum Sülfat %15", label: "150 mg/mL", mgPerMl: 150 }], true)
             };
           },
           note: "Dirençli ağır astımda kurtarıcı tedavi. Seyreltilip monitörize olarak 20 dk'da infüze edilir."
@@ -1996,12 +2025,12 @@
       ],
       primaryMeds: [
         {
-          name: "Largopen (Amoksisilin)",
+          name: "Largopen / Amoksina (Amoksisilin)",
           generic: "<5 yaş tipik etken • 80–90 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 85, maxDayMg: 3000, doses: 2,
           forms: [
-            { label: "400 mg/5 mL", short: "400/5", mgPerMl: 80 },
-            { label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }
+            { brand: "Largopen Fort / Amoksina", label: "400 mg/5 mL", short: "400/5", mgPerMl: 80 },
+            { brand: "Largopen / Amoksina", label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }
           ],
           altHint: (perDose, totalDay) => perDose > 1200 ? [`3 doza böl: ${fmtNum(totalDay / 3, 0)} mg × 3 → 400/5: ${fmtNum((totalDay / 3) / 80, 1)} mL × 3`] : [],
           tabHint: (perDose, w) => amoxTabChip(perDose, w),
@@ -2010,12 +2039,13 @@
         },
         {
           name: "Zitromax (Azitromisin — ≥5 yaş atipik)",
+          searchExtra: "zitromax azitromisin 200/5 200 mg/5 mL 500 mg",
           generic: "1. gün 10 mg/kg (max 500 mg) • 2–5. gün 5 mg/kg (max 250 mg)",
           calcDose: (w) => {
             const d1 = Math.min(w * 10, 500);
             const d2 = Math.min(w * 5, 250);
             return {
-              badge: `1. gün ${fmtNum(d1, 0)} mg • 2–5. gün ${fmtNum(d2, 0)} mg`,
+              badge: `1. gün ${fmtNum(d1, 0)} mg • 2–5. gün ${fmtNum(d2, 0)} mg (günde 1 defa, Zitromax / Azitro)`,
               ml: [
                 `200 mg/5 mL → 1. gün: ${fmtNum(d1/40, 1)} mL`,
                 `2–5. gün: ${fmtNum(d2/40, 1)} mL`
@@ -2033,7 +2063,7 @@
           calcDose: (w) => {
             const raw = w * 50;
             const mg = Math.min(raw, 2000);
-            return { badge: `${fmtNum(mg, 0)} mg/doz × 4 IV${raw > 2000 ? " (tavan)" : ""}`, ml: [] };
+            return { badge: `${fmtNum(mg, 0)} mg (günde 4 defa IV, Ampisilin / Sulbaksilin)${raw > 2000 ? " • tavan" : ""}`, ml: [] };
           },
           note: "200 mg/kg/gün, 4 dozda. Aşılı ve toksik olmayan yatan hastada."
         },
@@ -2043,8 +2073,8 @@
             const raw = w * 50;
             const mg = Math.min(raw, 2000);
             return {
-              badge: `${fmtNum(mg, 0)} mg/gün IV${raw > 2000 ? " (tavan)" : ""}`,
-              ml: mgToMlChips(mg, [{ label: "IV sulandırma örn. (1 g/10 mL)*", mgPerMl: 100 }], true)
+              badge: `${fmtNum(mg, 0)} mg (günde 1 defa IV, Rocephin / İesef)${raw > 2000 ? " • tavan" : ""}`,
+              ml: mgToMlChips(mg, [{ brand: "Rocephin / İesef IV (1 g → 10 mL)*", label: "100 mg/mL", mgPerMl: 100 }], true)
             };
           },
           ageCheck: ageCeftriaxone,
@@ -2097,7 +2127,7 @@
             const raw = w * 0.15;
             const mg = Math.min(raw, 8);
             return {
-              badge: `${fmtNum(mg, 1)} mg PO${raw > 8 ? " (tavan)" : ""}`,
+              badge: `${fmtNum(mg, 1)} mg (tek doz, Zofran / Ondansetron)${raw > 8 ? " • tavan" : ""}`,
               ml: []
             };
           },
@@ -2130,12 +2160,13 @@
         },
         {
           name: "Zofran IV (Ondansetron)",
+          searchExtra: "zofran ondansetron 4 mg/2 mL 4/2 ampul",
           calcDose: (w) => {
             const raw = w * 0.15;
             const mg = Math.min(raw, 4);
             return {
-              badge: `${fmtNum(mg, 1)} mg yavaş IV${raw > 4 ? " (tavan)" : ""}`,
-              ml: mgToMlChips(mg, [{ label: "Ampul 4 mg/2 mL (2 mg/mL)", mgPerMl: 2 }], true)
+              badge: `${fmtNum(mg, 1)} mg (tek doz, yavaş IV, Zofran / Ondansetron)${raw > 4 ? " • tavan" : ""}`,
+              ml: mgToMlChips(mg, [{ brand: "Zofran / Zofer", label: "4 mg/2 mL", mgPerMl: 2 }], true)
             };
           },
           ageCheck: ageOndansetron,
@@ -2165,10 +2196,10 @@
       ],
       primaryMeds: [
         {
-          name: "Supraks (Sefiksim)",
+          name: "Supraks / Cekor (Sefiksim)",
           generic: "8 mg/kg/gün PO, 1–2 dozda",
           mgPerKgDay: 8, maxDayMg: 400, doses: 1,
-          forms: [{ label: "100 mg/5 mL", short: "100/5", mgPerMl: 20 }],
+          forms: [{ brand: "Supraks / Cekor", label: "100 mg/5 mL", short: "100/5", mgPerMl: 20 }],
           altHint: (perDose) => perDose > 300 ? [`2 doza böl: 2×${fmtNum(perDose / 40, 1)} mL (100/5)`] : [],
           tabHint: (perDose) => perDose >= 350 ? ["Supraks 400 mg tb alt. (1 tb/gün)"] : [],
           ageCheck: ageYoungPoAbx,
@@ -2179,8 +2210,8 @@
           generic: "40–50 mg/kg/gün PO, 2–3 dozda",
           mgPerKgDay: 45, maxDayMg: 1500, doses: 2,
           forms: [
-            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
+            { brand: "Augmentin / Klamoks BID", label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { brand: "Klamoks / Augmentin", label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
           tabHint: (perDose, w) => amoxClavStdTabChip(perDose, w),
           ageCheck: ageYoungPoAbx,
@@ -2194,8 +2225,8 @@
             const raw = w * 50;
             const mg = Math.min(raw, 2000);
             return {
-              badge: `${fmtNum(mg, 0)} mg/gün IV${raw > 2000 ? " (tavan)" : ""}`,
-              ml: mgToMlChips(mg, [{ label: "IV sulandırma örn. (1 g/10 mL)*", mgPerMl: 100 }], true)
+              badge: `${fmtNum(mg, 0)} mg (günde 1 defa IV, Rocephin / İesef)${raw > 2000 ? " • tavan" : ""}`,
+              ml: mgToMlChips(mg, [{ brand: "Rocephin / İesef IV (1 g → 10 mL)*", label: "100 mg/mL", mgPerMl: 100 }], true)
             };
           },
           ageCheck: ageCeftriaxone,
@@ -2292,6 +2323,7 @@
       ivMeds: [
         {
           name: "1. Basamak: Midazolam (Dormicum — IV/IM/Bukkal)",
+          searchExtra: "midazolam dormicum 5 mg/5 mL 1 mg/mL 5 mg/mL ampul",
           calcDose: (w) => {
             const raw = w * 0.2;
             const mg = Math.min(raw, 10);
@@ -2307,6 +2339,7 @@
         },
         {
           name: "1. Basamak Alt.: Diazepam IV (Diazem)",
+          searchExtra: "diazepam diazem 10 mg/2 mL 10/2 5 mg/mL ampul",
           calcDose: (w, age) => {
             const raw = w * 0.2;
             const under5 = (age === "lt3m" || age === "3to6m" || age === "6to24m");
@@ -2387,17 +2420,18 @@
       ivMeds: [
         {
           name: "Parol IV Flakon (10 mg/mL)",
+          searchExtra: "parol iv flakon 10 mg/mL parasetamol",
           calcDose: (w) => {
             const isSmall = w <= 10;
             const raw = isSmall ? w * 7.5 : w * 15;
             const mg = Math.min(raw, 1000);
             const dayMax = isSmall ? w * 30 : (w < 50 ? Math.min(w * 60, 3000) : 4000);
             return {
-              badge: `${fmtNum(mg, 0)} mg IV${raw > 1000 ? " (tavan)" : ""} (gün max ${fmtNum(dayMax, 0)} mg)`,
+              badge: `${fmtNum(mg, 0)} mg (tek doz IV, en az 4 saat arayla, günde en fazla 4 defa) • max ${fmtNum(dayMax, 0)} mg/gün${raw > 1000 ? " • tavan" : ""}`,
               ml: [`10 mg/mL flakon: ${fmtNum(mg/10, 1)} mL`]
             };
           },
-          note: "15 dk IV infüzyon. ≤10 kg: 7.5 mg/kg/doz (max 30 mg/kg/gün)! >10–49.9 kg: 15 mg/kg/doz (max 60 mg/kg/gün, tavan 3000 mg/gün). ≥50 kg: 15 mg/kg/doz (tek doz max 1000 mg, gün max 4000 mg). Güncel KÜB/kurum protokolüyle teyit edin."
+          note: "100 mL flakon doğrudan asılmaz; dozu enjektöre çekip 15 dk IV infüzyonla verin (oral alınabiliyorsa oral tercih edilir). ≤10 kg: 7.5 mg/kg (max 30 mg/kg/gün). >10–33 kg: 15 mg/kg (günlük tavan 2 g). >33–50 kg: 15 mg/kg (günlük tavan 3 g). ≥50 kg: tek doz max 1000 mg, gün max 4000 mg. Evdeki oral dozları gün toplamına ekleyin."
         }
       ],
       algo: "Ateşin derecesinden çok çocuğun genel durumu önemlidir. <3 ay ateşte asla sadece düşürücü verip eve gönderme."
@@ -2429,7 +2463,7 @@
       ],
       primaryMeds: [
         {
-          name: "Bactroban / Fucidin Krem (Topikal)",
+          name: "Bactroban / Fucidin / İburamin Krem (Topikal)",
           generic: "Sınırlı lezyon • Günde 2–3 kez",
           calcDose: () => ({ badge: "7–10 gün topikal", ml: [] }),
           note: "Kabuklar ılık suyla nazikçe temizlenerek sürülür."
@@ -2439,8 +2473,8 @@
           generic: "40–50 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 45, maxDayMg: 1500, doses: 2,
           forms: [
-            { label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
-            { label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
+            { brand: "Augmentin / Klamoks BID", label: "400/57 mg/5 mL", short: "400/57", mgPerMl: 80 },
+            { brand: "Klamoks / Augmentin", label: "200/28 mg/5 mL", short: "200/28", mgPerMl: 40 }
           ],
           tabHint: (perDose, w) => amoxClavStdTabChip(perDose, w),
           ageCheck: ageYoungPoAbx,
@@ -2453,7 +2487,7 @@
           calcDose: (w) => {
             const raw = w * 25;
             const mg = Math.min(raw, 1000);
-            return { badge: `${fmtNum(mg, 0)} mg/doz IV (8 saatte bir)${raw > 1000 ? " (tavan)" : ""}`, ml: [] };
+            return { badge: `${fmtNum(mg, 0)} mg (günde 3 defa IV, Sefazolin / İesef)${raw > 1000 ? " • tavan" : ""}`, ml: [] };
           },
           note: "Sistemik bulgu/yaygın selülitte."
         }
@@ -2488,13 +2522,13 @@
       ],
       primaryMeds: [
         {
-          name: "Desitin / Bepanthol / Hametan",
+          name: "Desitin / Bepanthol / Sudocrem (Bariyer Krem)",
           generic: "İrritan pişikte bariyer krem",
           calcDose: () => ({ badge: "Her bez değişiminde kalın tabaka", ml: [] }),
           note: "Çinko oksit içerikli kremler ilk tercihtir."
         },
         {
-          name: "Trosyd / Mikostatin (Antifungal)",
+          name: "Trosyd / Travazol / Mikostatin (Antifungal)",
           generic: "Mantar (uydu lezyon) varsa",
           calcDose: () => ({ badge: "Günde 2 kez ince tabaka (7–10 gün)", ml: [] }),
           note: "Üzerine bariyer krem sürülebilir."
@@ -2521,7 +2555,7 @@
       ],
       primaryMeds: [
         {
-          name: "Duphalac (Laktüloz Şurup)",
+          name: "Duphalac / Osmolak (Laktüloz Şurup)",
           generic: "1–3 mL/kg/gün PO, 1–2 dozda (tavan 60 mL/gün)",
           calcDose: (w) => {
             const lo = Math.min(w * 1, 60);
@@ -2534,7 +2568,7 @@
           note: "Dışkı kıvamına göre titre edilir. >30 mL/gün ise 2 doza bölün (veya büyük çocukta PEG 3350 saşe tercih edin). İdame tedavisi en az 2 ay sürdürülmelidir."
         },
         {
-          name: "PEG 3350 (Makrogol)",
+          name: "PEG 3350 / Movicol / Libalaks (Makrogol)",
           generic: "İdame: 0.4–0.8 g/kg/gün (tavan 17 g/gün)",
           calcDose: (w) => {
             const raw = w * 0.5;
@@ -2567,13 +2601,13 @@
       ],
       primaryMeds: [
         {
-          name: "Tobrased / Vigamox Damla",
+          name: "Tobrased / Tobrex / Vigamox Damla",
           generic: "Bakteriyel (sarı-yeşil pürülan akıntı)",
           calcDose: () => ({ badge: "Günde 4 kez 1–2 damla (5–7 gün)", ml: [] }),
           note: "Kontakt lens kullanıcılarında Vigamox tercih edilir."
         },
         {
-          name: "Zaditen + Suni Gözyaşı",
+          name: "Zaditen / Patanol + Suni Gözyaşı",
           generic: "Alerjik (kaşıntılı, sulu) / Viral",
           calcDose: () => ({ badge: "Günde 2–4 kez 1 damla", ml: [] }),
           note: "Viral olgular kendiliğinden düzelir."
@@ -2611,6 +2645,7 @@
       primaryMeds: [
         {
           name: "Zyrtec (Setirizin — 2. kuşak)",
+          searchExtra: "zyrtec setirizin 5/5 5 mg/5 mL 10 mg/mL 10 mg damla",
           generic: "Şurup 5 mg/5 mL • Damla 10 mg/mL (≈0.5 mg/damla)",
           calcDose: (w) => {
             const mg = w < 15 ? 2.5 : 5;
@@ -2627,7 +2662,8 @@
           note: "Uyku yapmayan 2. kuşak antihistaminik ilk tercihtir."
         },
         {
-          name: "Aerius (Desloratadin — 2. kuşak)",
+          name: "Aerius / Deloday (Desloratadin — 2. kuşak)",
+          searchExtra: "aerius desloratadin 2.5/5 2.5 mg/5 mL 5 mg",
           generic: "Şurup 2.5 mg/5 mL (0.5 mg/mL) • Günde 1 kez (yaşa göre!)",
           calcDose: (w) => {
             const mg = w < 10 ? 1 : (w < 20 ? 1.25 : (w < 40 ? 2.5 : 5));
@@ -2644,13 +2680,14 @@
       ],
       ivMeds: [
         {
-          name: "Avil Ampul (Feniramin IV/IM)",
+          name: "Avil / Feniramin Ampul (IV/IM)",
+          searchExtra: "avil feniramin 45.5 mg/2 mL 45.5/2 ampul",
           calcDose: (w) => {
             const raw = w * 0.5;
             const mg = Math.min(raw, 45.5);
             return {
               badge: `${fmtNum(mg, 1)} mg yavaş IV/IM${raw > 45.5 ? " (tavan)" : ""}`,
-              ml: mgToMlChips(mg, [{ label: "45.5 mg/2 mL (22.75 mg/mL)", mgPerMl: 22.75 }], true)
+              ml: mgToMlChips(mg, [{ brand: "Avil", label: "45.5 mg/2 mL", mgPerMl: 22.75 }], true)
             };
           },
           note: "Acil başvuruda 0.5–1 mg/kg (max 45.5 mg). Sedasyon yapar."
@@ -2660,12 +2697,69 @@
           calcDose: (w) => {
             const raw = w * 1.5;
             const mg = Math.min(raw, 40);
-            return { badge: `${fmtNum(mg, 0)} mg IV tek doz${raw > 40 ? " (tavan)" : ""}`, ml: [] };
+            return { badge: `${fmtNum(mg, 0)} mg (tek doz IV, Prednol / Dekort)${raw > 40 ? " • tavan" : ""}`, ml: [] };
           },
           note: "Yaygın/dirençli ürtiker veya eşlik eden ödemde."
         }
       ],
       algo: "Anafilaksi dışla → İzole ürtikerde 2. kuşak antihistaminik (acil/yaygın ise Avil + Prednol IV)."
+    },
+    {
+      id: "urtiker_non_anafilaksi",
+      title: "Akut Ürtiker (Anafilaksi Dışı)",
+      clinicalImages: [
+        {
+          slotKey: "urtiker_non_ana_main",
+          label: "Anafilaksi dışı ürtiker plakları",
+          wikiTitle: "Hives",
+          commonsQuery: "urticaria hives wheals skin",
+          searchLabel: "urticaria hives",
+          sensitive: false
+        }
+      ],
+      category: "Acil / Alerji",
+      subtitle: "İzole ürtiker (sistemik bulgu yok) • Zyrtec / Aerius / Prednol PO",
+      keywords: "ürtiker urtiker kurdeşen anafilaksi dışı izole ürtiker kaşıntı zyrtec cirties aerius deloday prednol",
+      ageAlert: (age) => (age === "lt3m" || age === "3to6m")
+        ? { level: "warn", pill: "<6 ay dikkat", text: "<6 ay bebekte 2. kuşak antihistaminik (setirizin/desloratadin) rutin önerilmez; hekim/KÜB onayı gerekir." } : null,
+      warnings: [
+        "Solunum sıkıntısı, hırıltı, ses kısıklığı, öksürük veya stridor (varsa anafilaksi → IM Adrenalin!)",
+        "Dil, dudak veya boğazda şişlik (anjiyoödem)",
+        "Tekrarlayan kusma, şiddetli karın ağrısı, baş dönmesi veya hipotansiyon",
+        "Basmakla solmayan peteşi/purpura veya ateşle birlikte eklem şişliği (vaskülit/HSP ayırımı)"
+      ],
+      hospitalCriteria: [
+        "İzole anafilaksi dışı ürtikerde yatış gerekmez.",
+        "Havayolu anjiyoödemi, sistemik anafilaksi bulgusu veya oral ilaç/sıvı alamama gelişirse gözlem/yatış gerekir."
+      ],
+      primaryMeds: [
+        zyrtecMed(),
+        {
+          name: "Aerius / Deloday (Desloratadin — 2. kuşak)",
+          searchExtra: "aerius deloday desloratadin 2.5/5 2.5 mg/5 mL 5 mg",
+          generic: "Şurup 2.5 mg/5 mL (0.5 mg/mL) • Günde 1 defa (yaşa göre!)",
+          calcDose: (w) => {
+            const mg = w < 10 ? 1 : (w < 20 ? 1.25 : (w < 40 ? 2.5 : 5));
+            return {
+              badge: `${fmtNum(mg, mg === 1.25 ? 2 : 1)} mg (günde 1 defa)*`,
+              ml: [`Aerius / Deloday Şurup (2.5 mg/5 mL) → ${fmtNum(mg / 0.5, 1)} mL (günde 1 defa)`],
+              tabs: w >= 40 ? ["Aerius / Deloday 5 mg tb (≥12 yaş, günde 1 defa)"] : []
+            };
+          },
+          ageCheck: (age) => age === "lt3m" || age === "3to6m"
+            ? { level: "warn", text: "⚠️ Aerius / Deloday ≥6 ay onaylıdır (6–11 ay: 1 mg [2 mL], 1–5 yaş: 1.25 mg [2.5 mL], 6–11 yaş: 2.5 mg [5 mL], ≥12 yaş: 5 mg [10 mL])." } : null,
+          note: "*Yaş bazlı dozlanır: 6–11 ay 1 mg (2 mL) • 1–5 yaş 1.25 mg (2.5 mL) • 6–11 yaş 2.5 mg (5 mL) • ≥12 yaş 5 mg (10 mL)."
+        },
+        {
+          name: "Prednol / Deltacortril (Oral Steroid — Şiddetli Plak)",
+          generic: "1 mg/kg (günde 1 defa, 3–5 gün; max 40–60 mg)",
+          mgPerKgDay: 1, maxDayMg: 40, doses: 1,
+          forms: [],
+          note: "Yalnızca şiddetli/dirençli kaşıntı veya yaygın plakta kısa süreli eklenir."
+        }
+      ],
+      ivMeds: [],
+      algo: "Sistemik anafilaksi bulgusunu dışla → 2. kuşak antihistaminik (Zyrtec/Cirties veya Aerius/Deloday) → Serin duş/tetikleyici kaçınma → Gerekirse kısa süreli oral steroid."
     },
     {
       id: "kilkurdu",
@@ -2682,12 +2776,13 @@
       ],
       primaryMeds: [
         {
-          name: "Kontil (Pirantel pamoat)",
+          name: "Kontil / Pyrantel (Pirantel pamoat)",
+          searchExtra: "kontil pirantel 250/5 250 mg/5 mL 250 mg",
           generic: "11 mg/kg tek doz PO (max 1 g)",
           calcDose: (w) => {
             const raw = w * 11;
             const mg = Math.min(raw, 1000);
-            const smart = smartOralChips(mg, [{ label: "250 mg/5 mL (50 mg/mL)", short: "250/5", mgPerMl: 50 }]);
+            const smart = smartOralChips(mg, [{ brand: "Kontil", label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 }]);
             const tabs = mg >= 450 ? Math.min(4, Math.floor((mg + 50) / 250)) : 0;
             const tabDiff = Math.abs(tabs * 250 - mg);
             const tabTxt = tabs >= 2 && w >= 40
@@ -2704,7 +2799,7 @@
           note: "14 gün sonra 2. doz tekrarlanır! Büyük çocuklarda (>15 mL) çiğneme tableti daha pratiktir."
         },
         {
-          name: "Andazol (Albendazol)",
+          name: "Andazol / Vermazol (Albendazol)",
           generic: "≥2 yaş • 400 mg tek doz PO",
           calcDose: () => ({ badge: "400 mg tek doz (14 gün sonra tekrar)", ml: [] }),
           ageCheck: ageAlbendazole,
@@ -2734,13 +2829,13 @@
       ],
       primaryMeds: [
         {
-          name: "Metsil / Sab Simplex (Simetikon)",
+          name: "Metsil / Sab Simplex / İnfacol (Simetikon)",
           generic: "Semptomatik gaz damlası",
           calcDose: () => ({ badge: "Beslenme sonrası 10–15 damla", ml: [] }),
           note: "Kanıtı sınırlıdır ancak güvenlidir."
         },
         {
-          name: "Biogaia (L. reuteri probiyotik)",
+          name: "Biogaia / Maflor (L. reuteri probiyotik)",
           generic: "Özellikle anne sütü alan bebeklerde",
           calcDose: () => ({ badge: "Günde 1 kez 5 damla", ml: [] }),
           note: "Ağlama süresini azaltmaya yardımcı olabilir."
@@ -2927,14 +3022,15 @@
         parasetamolMed("Suçiçeğinde TEK güvenli ateş düşürücüdür! ASPİRİN ve İBUFROFEN verilmez."),
         zyrtecMed(),
         {
-          name: "Atarax Şurup (Hidroksizin — Şiddetli Kaşıntı)",
+          name: "Atarax / Vistaril Şurup (Hidroksizin — Kaşıntı)",
+          searchExtra: "atarax hidroksizin 10/5 10 mg/5 mL 25 mg",
           generic: "10 mg/5 mL (2 mg/mL) • Tipik ~0.5 mg/kg/doz, 6–8 saatte bir",
           calcDose: (w) => {
             const raw = w * 0.5;
             const mg = Math.min(raw, 25);
-            const smart = smartOralChips(mg, [{ label: "10 mg/5 mL (2 mg/mL)", short: "10/5", mgPerMl: 2 }]);
+            const smart = smartOralChips(mg, [{ brand: "Atarax / Vistaril", label: "10 mg/5 mL", short: "10/5", mgPerMl: 2 }]);
             return {
-              badge: `${fmtNum(mg, 1)} mg/doz${raw > 25 ? " (tavan 25)" : ""}`,
+              badge: `${fmtNum(mg, 1)} mg (6–8 saatte bir)${raw > 25 ? " • tavan 25" : ""}`,
               ml: smart.ml,
               tabs: mg >= 22.5 ? ["Atarax 25 mg film tb (1 tb)"] : [],
               highVolNote: smart.highVolNote
@@ -2944,18 +3040,19 @@
           note: "Sedasyon yapar (özellikle gece kaşıntısında). Güncel KÜB günlük üst sınırlarını (<6 yaş genelde max 50 mg/gün; ≥6 yaş 50–100 mg/gün) doğrulayın. Yanında ılık duş, kısa tırnak ve kalamin losyon önerilir."
         },
         {
-          name: "Asiklovir PO (Zovirax / Asivir — Yalnızca Riskli Olgu)",
-          generic: "20 mg/kg/doz × 4/gün (5 gün, max 800 mg/doz) • İlk 24 saatte!",
+          name: "Asiklovir PO (Zovirax / Asivir — Riskli Olgu)",
+          searchExtra: "asiklovir zovirax asivir 200/5 200 mg/5 mL 400 mg 800 mg",
+          generic: "20 mg/kg (günde 4 defa, 5 gün, tek doz max 800 mg) • İlk 24 saatte!",
           calcDose: (w) => {
             const raw = w * 20;
             const mg = Math.min(raw, 800);
-            const smart = smartOralChips(mg, [{ label: "200 mg/5 mL (40 mg/mL)", short: "200/5", mgPerMl: 40 }]);
+            const smart = smartOralChips(mg, [{ brand: "Zovirax / Asivir", label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }]);
             const tabs = mg >= 750
               ? ["Asiklovir 800 mg tb (1×800 mg) veya 2×400 mg tb"]
               : (mg >= 550 && w >= 25 ? ["Asiklovir 400 / 200 mg tb alt. (KÜB kontrol)"]
               : (mg >= 380 && w >= 20 ? ["Asiklovir 400 mg tb (1×400 mg)"] : []));
             return {
-              badge: `${fmtNum(mg, 0)} mg/doz × 4 (${fmtNum(mg * 4, 0)} mg/gün)${raw > 800 ? " (tavan)" : ""}`,
+              badge: `${fmtNum(mg, 0)} mg (günde 4 defa) • günlük ${fmtNum(mg * 4, 0)} mg${raw > 800 ? " • tavan" : ""}`,
               ml: smart.ml,
               tabs: tabs,
               highVolNote: smart.highVolNote
@@ -2970,7 +3067,7 @@
         {
           name: "Asiklovir IV (Ağır / İmmün Yetmezlikli / Yenidoğan)",
           calcDose: (w) => ({
-            badge: `${fmtNum(w * 10, 0)} mg/doz × 3 IV (10 mg/kg, 8 sa arayla)*`,
+            badge: `${fmtNum(w * 10, 0)} mg (günde 3 defa IV, 8 saatte bir, Zovirax / Asivir)*`,
             ml: []
           }),
           note: "*İmmün yetmezlikte veya bazı protokollerde 500 mg/m²/doz (vücut yüzey alanına göre) kullanılır. Obezite/≥12 yaşta ideal kilo ve kurum/enfeksiyon protokolüyle teyit edin. Kristal nefropatisini önlemek için en az 1 saat infüzyon + yeterli hidrasyon!"
@@ -3035,16 +3132,16 @@
           generic: "Ardışık 2 gün, günde 1 kez PO (komplikasyonları azaltır)",
           calcDose: (w, age) => {
             if (age === "lt3m" || age === "3to6m") {
-              return { badge: "50.000 IU PO × 2 gün", ml: ["<6 ay dozu (ardışık 2 gün)"] };
+              return { badge: "50.000 IU (günde 1 defa, 2 gün)", ml: ["<6 ay dozu (ardışık 2 gün)"] };
             }
             if (age === "6to24m") {
               return { badge: "6–11 ay: 100.000 IU • ≥12 ay: 200.000 IU PO", ml: ["Ardışık 2 gün günde 1 kez"] };
             }
             if (age === "2to6y" || age === "gt6y") {
-              return { badge: "200.000 IU PO × 2 gün", ml: ["≥12 ay dozu (ardışık 2 gün)"] };
+              return { badge: "200.000 IU (günde 1 defa, 2 gün)", ml: ["≥12 ay dozu (ardışık 2 gün)"] };
             }
             return {
-              badge: "50.000 / 100.000 / 200.000 IU PO × 2 gün",
+              badge: "50.000 / 100.000 / 200.000 IU (günde 1 defa, 2 gün)",
               ml: ["<6 ay: 50 bin • 6–11 ay: 100 bin • ≥12 ay: 200 bin IU"]
             };
           },
@@ -3154,24 +3251,24 @@
       ],
       primaryMeds: [
         {
-          name: "Largopen (Amoksisilin — İlk Tercih)",
+          name: "Largopen / Amoksina (Amoksisilin — İlk Tercih)",
           generic: "50 mg/kg/gün PO, 1–2 dozda (10 gün)",
           mgPerKgDay: 50, maxDayMg: 1000, doses: 1,
           forms: [
-            { label: "400 mg/5 mL", short: "400/5", mgPerMl: 80 },
-            { label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }
+            { brand: "Largopen Fort / Amoksina", label: "400 mg/5 mL", short: "400/5", mgPerMl: 80 },
+            { brand: "Largopen / Amoksina", label: "200 mg/5 mL", short: "200/5", mgPerMl: 40 }
           ],
           tabHint: (perDose, w) => amoxTabChip(perDose, w),
           ageCheck: ageYoungPoAbx,
           note: "10 gün tamamlanmalıdır. Tek doz yüksek gelirse 2'ye bölünebilir."
         },
         {
-          name: "Klacid (Klaritromisin — Penisilin Alerjisi)",
+          name: "Klacid / Macrol (Klaritromisin — Penisilin Alerjisi)",
           generic: "15 mg/kg/gün PO, 2 dozda",
           mgPerKgDay: 15, maxDayMg: 500, doses: 2,
           forms: [
-            { label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
-            { label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
+            { brand: "Zinnat / Aksef", label: "250 mg/5 mL", short: "250/5", mgPerMl: 50 },
+            { brand: "Zinnat / Aksef", label: "125 mg/5 mL", short: "125/5", mgPerMl: 25 }
           ],
           tabHint: (perDose, w) => perDose >= 225 && w >= 25 ? ["Klacid 250 mg tb (1×250 mg)"] : [],
           ageCheck: ageYoungPoAbx
@@ -3180,7 +3277,7 @@
       ],
       ivMeds: [
         {
-          name: "Deposilin (Benzatin Penisilin G IM)",
+          name: "Deposilin / Penadur (Benzatin Penisilin G IM)",
           calcDose: (w) => ({
             badge: w < 27 ? "600.000 Ü IM tek doz (<27 kg)" : "1.200.000 Ü IM tek doz (≥27 kg)",
             ml: []
@@ -3558,6 +3655,23 @@
       dischargeInfo: "İzole ürtiker için reçete edilen 2. kuşak antihistaminik kullanımı ve olası tetikleyicilerden (yeni ilaç/gıda/ısı vb.) kaçınma anlatıldı. Kabarıklıklara ek olarak nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğazda şişme, kusma, karın ağrısı veya baş dönmesi gelişirse bunun anafilaksi olabileceği ve derhal 112 / acil servise başvurulması gerektiği vurgulandı.",
       familyInfo: "Çocuğunuzdaki döküntü izole kurdeşen (ürtiker) olarak değerlendirildi; solunum veya ağır alerji bulgusu saptanmadı.\n• Verilen alerji ilacını düzenli kullanın; serin/ılık duş ve pamuklu bol giysiler kaşıntıyı azaltır.\n• Şüpheli bir gıda, ilaç veya temas etkeni varsa not alın ve kaçının.\n• 112'ye / acile HEMEN başvurmanız gereken durumlar: Nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğazda şişme, kusma, karın ağrısı, baş dönmesi veya bayılma hissi.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
     },
+    urtiker_non_anafilaksi: {
+      ageGuard: (age) => (age === "lt3m" || age === "3to6m")
+        ? { level: "warn", text: "ℹ️ <6 ay anafilaksi dışı ürtiker: Antihistaminik seçimi/dozu KÜB ve hekim onayıyla teyit edilmelidir." } : null,
+      generalChecks: [
+        "Genel durumu iyi, bilinci açık, hemodinamik bulgular stabil",
+        "Solunum sesleri doğal, SpO₂ ≥94%, ses kısıklığı/stridor yok",
+        "Döküntü anafilaksi bulgusu içermeyen izole ürtiker niteliğinde"
+      ],
+      redFlags: [
+        "Anafilaksi bulgusu yok (solunum sıkıntısı, hırıltı, ses kısıklığı, hipotansiyon yok)",
+        "Dil, dudak veya boğazda şişlik (anjiyoödem) yok",
+        "Tekrarlayan kusma, şiddetli karın ağrısı veya baş dönmesi yok",
+        "Basmakla solmayan peteşi/purpura veya vaskülit bulgusu yok"
+      ],
+      dischargeInfo: "Anafilaksi dışı izole ürtiker için 2. kuşak antihistaminik kullanımı ve tetikleyicilerden kaçınma anlatıldı. Nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğaz şişliği, kusma veya baş dönmesinde derhal 112 / acil servise başvuru önerildi.",
+      familyInfo: "Çocuğunuzdaki kurdeşen (ürtiker) muayenesinde anafilaksi/acil tehlike bulgusu saptanmadı.\n• Verilen alerji ilacını düzenli kullanın; ılık duş ve pamuklu giysiler kaşıntıyı azaltır.\n• Tetikleyici olabilecek gıda, ilaç veya temas etkenini not alın.\n• Acile hemen gelmeniz gereken durumlar: Nefes darlığı, hırıltı, ses kısıklığı, dudak/dil/boğazda şişlik, tekrarlayan kusma, baş dönmesi.\n• Planlanan poliklinik kontrol randevusuna gelmeniz önerilir."
+    },
     kilkurdu: {
       ageGuard: (age) => (age === "lt3m" || age === "3to6m" || age === "6to24m")
         ? { level: "warn", text: "ℹ️ <2 yaş: Pirantel/albendazol seçimi ve dozu güncel KÜB/uzman önerisiyle doğrulanmalıdır." } : null,
@@ -3891,14 +4005,14 @@
       <div class="section">
         <div class="${wrapCls}" data-dn-wrap="${escapeHtml(disease.id)}">
           <button class="dn-toggle" type="button" data-dn-action="toggle" data-dn-id="${escapeHtml(disease.id)}" aria-expanded="${st.open ? "true" : "false"}">
-            <div class="dn-toggle-left">
-              <div class="dn-toggle-title">
+            <span class="dn-toggle-left">
+              <span class="dn-toggle-title">
                 📝 Taburculuk Notu &amp; Aileye Bilgi
                 <span class="${pillCls}" data-dn-pill="${escapeHtml(disease.id)}">${escapeHtml(pillTxt)}</span>
                 ${isDangerGuard ? `<span class="dn-count-pill risk">Yaş riski!</span>` : (isWarnGuard ? `<span class="dn-count-pill warn-risk">Gözlem / Dikkat</span>` : "")}
-              </div>
-              <div class="dn-toggle-sub">Onaylı kontrol listesi • Vitaller • Epikriz + Aile özeti</div>
-            </div>
+              </span>
+              <span class="dn-toggle-sub">Onaylı kontrol listesi • Vitaller • Epikriz + Aile özeti</span>
+            </span>
             <span class="dn-chev">▼</span>
           </button>
           <div class="dn-body">
@@ -4157,7 +4271,7 @@
     if (/(fair use|non-free|copyrighted|all rights reserved|permission only|non-?commercial|no-?deriv|\bnc\b|\bnd\b|by-nc|by-nd)/.test(low)) {
       return { ok: false, name: lic };
     }
-    const ok = /(public domain|\bpd\b|\bcc0\b|\bcc[\s-]*zero\b|\bcc[\s-]*by(?:\s*-\s*sa)?(?:\s+[0-9.]+)?|\bcreative commons attribution(?:\s*-\s*share\s*alike)?\b|\battribution(?:\s*-\s*share\s*alike)?\b|\bgfdl\b|\bgnu free documentation license\b|\bfree art\b|\bopen government\b)/.test(low);
+    const ok = /(public domain|\bpd\b|\bcc0\b|\bcc[\s-]*zero\b|\bcc[\s-]*by(?:\s*-\s*sa)?(?:\s+[0-9.]+)?|\bcreative commons attribution(?:\s*-\s*share\s*alike)?\b|\battribution(?:\s*-\s*share\s*alike)?\b|\bgfdl\b|\bgnu free documentation license\b|\bfree art\b|\bfal\b|\bopen government\b|\bogl(?:\s*v?[0-9.]+)?\b)/.test(low);
     return { ok, name: lic };
   }
 
@@ -4265,6 +4379,15 @@
       .catch(() => []);
   }
 
+  function drainQueueOnRateLimit() {
+    const msg = "Wikimedia geçici istek sınırına ulaşıldı (HTTP 429). Bir dakika bekleyip tekrar deneyin.";
+    while (fetchQueue.length > 0) {
+      const qKey = fetchQueue.shift();
+      photoCache.set(qKey, { status: "error", items: [], idx: 0, msg });
+      refreshSlotDom(qKey);
+    }
+  }
+
   function pumpFetchQueue() {
     while (activeFetches < MAX_CONCURRENT_SLOTS && fetchQueue.length > 0) {
       const slotKey = fetchQueue.shift();
@@ -4323,7 +4446,11 @@
         });
       }
       refreshSlotDom(slotKey);
-      setTimeout(pumpFetchQueue, 350);
+      if (lastRateLimited) {
+        drainQueueOnRateLimit();
+      } else {
+        setTimeout(pumpFetchQueue, 350);
+      }
     }).catch(() => {
       activeFetches = Math.max(0, activeFetches - 1);
       photoCache.set(slotKey, {
@@ -4335,7 +4462,11 @@
           : "Fotoğraf servisine ulaşılamadı. İnternet bağlantısını kontrol edip tekrar deneyin."
       });
       refreshSlotDom(slotKey);
-      setTimeout(pumpFetchQueue, 350);
+      if (lastRateLimited) {
+        drainQueueOnRateLimit();
+      } else {
+        setTimeout(pumpFetchQueue, 350);
+      }
     });
   }
 
@@ -4619,6 +4750,7 @@
   const openIds = new Set();
   const manualClosedIds = new Set();
   let bulkExpandedMode = false;
+  let allExpanded = false;
 
   const categories = ["Tümü", ...new Set(DISEASES.map(d => d.category))];
   const chipsEl = document.getElementById("categoryChips");
@@ -4640,9 +4772,17 @@
     themeBtn.textContent = saved.theme === "dark" ? "☀️" : "🌙";
     if (metaThemeColor) metaThemeColor.setAttribute("content", saved.theme === "dark" ? "#0b1120" : "#2563eb");
   }
+  function normalizeWeightNumber(val) {
+    const raw = String(val === undefined || val === null ? "" : val).trim().replace(",", ".");
+    if (!/^\d+(?:\.\d+)?$/.test(raw)) return null;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < LIMITS.weightMin || n > LIMITS.weightMax) return null;
+    return n;
+  }
+
   if (saved.weight !== undefined && saved.weight !== "") {
-    const sw = Number(String(saved.weight).trim().replace(",", "."));
-    if (Number.isFinite(sw) && sw >= LIMITS.weightMin && sw <= LIMITS.weightMax) {
+    const sw = normalizeWeightNumber(saved.weight);
+    if (sw !== null) {
       weightInput.value = String(sw);
     }
   }
@@ -4651,11 +4791,7 @@
   }
 
   function parseWeight() {
-    const raw = String(weightInput.value || "").trim().replace(",", ".");
-    if (raw === "") return null;
-    const n = Number(raw);
-    if (!Number.isFinite(n) || n < LIMITS.weightMin || n > LIMITS.weightMax) return null;
-    return n;
+    return normalizeWeightNumber(weightInput.value);
   }
 
   function renderChips() {
@@ -4691,9 +4827,12 @@
     const rawDay = w * m.mgPerKgDay;
     const totalDay = Math.min(rawDay, m.maxDayMg);
     const perDose = totalDay / m.doses;
-    const capped = rawDay > m.maxDayMg ? " (tavan)" : "";
-    const badge = `${fmtNum(perDose, 0)} mg/doz × ${m.doses} (${fmtNum(totalDay, 0)} mg/gün)${capped}`;
-    const oralRes = isIv ? { ml: mgToMlChips(perDose, m.forms, true), highVolNote: "" } : smartOralChips(perDose, m.forms);
+    const capped = rawDay > m.maxDayMg ? " • tavan" : "";
+    const freqTxt = formatFreqTr(`${m.doses} doz`);
+    const badge = `${fmtNum(perDose, 0)} mg (${freqTxt}) • günlük ${fmtNum(totalDay, 0)} mg${capped}`;
+    const oralRes = isIv
+      ? { ml: mgToMlChips(perDose, m.forms, true, freqTxt), highVolNote: "" }
+      : smartOralChips(perDose, m.forms, freqTxt);
     const tabs = typeof m.tabHint === "function" ? m.tabHint(perDose, w, age) : [];
     const alts = typeof m.altHint === "function" ? m.altHint(perDose, totalDay, w) : [];
     return { badge, ml: oralRes.ml, tabs, alts, highVolNote: oralRes.highVolNote, missing: false, ageNote };
@@ -4769,7 +4908,12 @@
       if (!catOk) return false;
       if (!rawQ) return true;
       const medsText = [...(d.primaryMeds || []), ...(d.ivMeds || [])]
-        .map(m => `${m.name || ""} ${m.generic || ""} ${m.searchExtra || ""}`).join(" ");
+        .map(m => {
+          const formsText = Array.isArray(m.forms)
+            ? m.forms.map(f => `${f.label || ""} ${f.short || ""}`).join(" ")
+            : "";
+          return `${m.name || ""} ${m.generic || ""} ${m.searchExtra || ""} ${formsText}`;
+        }).join(" ");
       const hay = `${d.title} ${d.subtitle} ${d.category} ${d.keywords} ${d.rashTip || ""} ${medsText}`;
       return trLower(hay).includes(qTr) || foldTr(hay).includes(qFold);
     });
@@ -4877,6 +5021,11 @@
         if (currentlyOpen) {
           openIds.delete(id);
           if (searchInput.value.trim().length >= 2) manualClosedIds.add(id);
+          if (openIds.size === 0 && allExpanded) {
+            allExpanded = false;
+            bulkExpandedMode = false;
+            toggleAllBtn.textContent = "Tümünü Aç";
+          }
         } else {
           openIds.add(id);
           manualClosedIds.delete(id);
@@ -5104,7 +5253,13 @@
     updateDischargePreviewDom(id);
   });
 
-  searchInput.addEventListener("input", () => { manualClosedIds.clear(); bulkExpandedMode = false; renderCards(); });
+  searchInput.addEventListener("input", () => {
+    manualClosedIds.clear();
+    if (!allExpanded) {
+      bulkExpandedMode = false;
+    }
+    renderCards();
+  });
   weightInput.addEventListener("input", () => { saveState(); renderCards(); });
   ageSelect.addEventListener("change", () => { saveState(); renderCards(); });
 
@@ -5118,7 +5273,6 @@
     saveState();
   });
 
-  let allExpanded = false;
   toggleAllBtn.addEventListener("click", () => {
     allExpanded = !allExpanded;
     if (allExpanded) {
